@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\CustomerCatalogController;
+use App\Http\Controllers\CustomerOrderController;
 use App\Http\Controllers\CustomerPaymentController;
+use App\Http\Controllers\CustomerTenantController;
 use App\Http\Controllers\TenantCategoryController;
 use App\Http\Controllers\TenantDashboardController;
 use App\Http\Controllers\TenantInventoryController;
@@ -8,14 +11,13 @@ use App\Http\Controllers\TenantOrderController;
 use App\Http\Controllers\TenantProductController;
 use App\Livewire\CheckoutForm;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\CustomerCatalogController;
-use App\Http\Controllers\CustomerTenantController;
-
 
 Route::view('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
+
+    Route::get('/my-orders', [CustomerOrderController::class, 'index'])->name('customer.orders.index');
 
     Route::get('/orders/{order}/payment', [CustomerPaymentController::class, 'show'])->name('payments.show');
     Route::post('/orders/{order}/payment/simulate', [CustomerPaymentController::class, 'simulate'])->name('payments.simulate');

@@ -90,6 +90,15 @@
                         >
                             Dashboard
                         </flux:sidebar.item>
+
+                        <flux:sidebar.item
+                            icon="clipboard-document-list"
+                            :href="route('customer.orders.index')"
+                            :current="request()->routeIs('customer.orders.*')"
+                            wire:navigate
+                        >
+                            Pesanan Saya
+                        </flux:sidebar.item>
                     @endif
                 </flux:sidebar.group>
             </flux:sidebar.nav>
