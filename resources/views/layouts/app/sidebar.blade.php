@@ -81,6 +81,24 @@
                         >
                             Inventaris
                         </flux:sidebar.item>
+
+                        <flux:sidebar.item
+                            icon="building-storefront"
+                            :href="route('tenant.profile.edit', $tenantContext)"
+                            :current="request()->routeIs('tenant.profile.*')"
+                            wire:navigate
+                        >
+                            Profil Toko
+                        </flux:sidebar.item>
+
+                        <flux:sidebar.item
+                            icon="users"
+                            :href="route('tenant.staff.index', $tenantContext)"
+                            :current="request()->routeIs('tenant.staff.*')"
+                            wire:navigate
+                        >
+                            Tim &amp; Akses
+                        </flux:sidebar.item>
                     @else
                         <flux:sidebar.item
                             icon="home"
@@ -90,6 +108,44 @@
                         >
                             Dashboard
                         </flux:sidebar.item>
+
+                        <flux:sidebar.item
+                            icon="clipboard-document-list"
+                            :href="route('customer.orders.index')"
+                            :current="request()->routeIs('customer.orders.*')"
+                            wire:navigate
+                        >
+                            Pesanan Saya
+                        </flux:sidebar.item>
+
+                        @if (auth()->user()?->isPlatformAdmin())
+                            <flux:sidebar.item
+                                icon="shield-check"
+                                :href="route('admin.dashboard')"
+                                :current="request()->routeIs('admin.dashboard')"
+                                wire:navigate
+                            >
+                                Ringkasan Platform
+                            </flux:sidebar.item>
+
+                            <flux:sidebar.item
+                                icon="building-office-2"
+                                :href="route('admin.tenants.index')"
+                                :current="request()->routeIs('admin.tenants.*')"
+                                wire:navigate
+                            >
+                                Daftar Tenant
+                            </flux:sidebar.item>
+
+                            <flux:sidebar.item
+                                icon="document-magnifying-glass"
+                                :href="route('admin.audit-logs.index')"
+                                :current="request()->routeIs('admin.audit-logs.*')"
+                                wire:navigate
+                            >
+                                Log Audit
+                            </flux:sidebar.item>
+                        @endif
                     @endif
                 </flux:sidebar.group>
             </flux:sidebar.nav>

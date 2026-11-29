@@ -4,11 +4,20 @@ use App\Http\Controllers\CustomerCatalogController;
 use App\Http\Controllers\CustomerPaymentController;
 use App\Http\Controllers\CustomerTenantController;
 use App\Http\Controllers\GlobalCatalogController;
+use App\Http\Controllers\AdminAuditLogController;
+use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminTenantController;
+use App\Http\Controllers\CustomerCatalogController;
+use App\Http\Controllers\CustomerOrderController;
+use App\Http\Controllers\CustomerPaymentController;
+use App\Http\Controllers\CustomerTenantController;
 use App\Http\Controllers\TenantCategoryController;
 use App\Http\Controllers\TenantDashboardController;
 use App\Http\Controllers\TenantInventoryController;
 use App\Http\Controllers\TenantOrderController;
 use App\Http\Controllers\TenantProductController;
+use App\Http\Controllers\TenantProfileController;
+use App\Http\Controllers\TenantStaffController;
 use App\Livewire\CheckoutForm;
 use App\Livewire\StoreDirectory;
 use App\Models\Product;
@@ -59,10 +68,39 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ]);
     })->name('dashboard');
 
+    Route::get('/my-orders', [CustomerOrderController::class, 'index'])->name('customer.orders.index');
+
     Route::get('/orders/{order}/payment', [CustomerPaymentController::class, 'show'])->name('payments.show');
     Route::post('/orders/{order}/payment/simulate', [CustomerPaymentController::class, 'simulate'])->name('payments.simulate');
 
     // Route tenant: dashboard admin, produk, inventaris, order, dan kategori
+    // Route Super Admin / Platform Admin
+    Route::prefix('admin')
+        ->name('admin.')
+        ->group(function (): void {
+            Route::get('/dashboard', AdminDashboardController::class)
+                ->name('dashboard');
+
+            Route::get('/tenants', [AdminTenantController::class, 'index'])
+                ->name('tenants.index');
+
+            Route::get('/tenants/create', [AdminTenantController::class, 'create'])
+                ->name('tenants.create');
+
+            Route::post('/tenants', [AdminTenantController::class, 'store'])
+                ->name('tenants.store');
+
+            Route::get('/tenants/{tenant:slug}', [AdminTenantController::class, 'show'])
+                ->name('tenants.show');
+
+            Route::patch('/tenants/{tenant:slug}/status', [AdminTenantController::class, 'updateStatus'])
+                ->name('tenants.status');
+
+            Route::get('/audit-logs', [AdminAuditLogController::class, 'index'])
+                ->name('audit-logs.index');
+        });
+
+    // Route tenant: dashboard admin, produk, dan kategori
     Route::prefix('tenant/{tenant:slug}')
         ->name('tenant.')
         ->scopeBindings()
@@ -129,6 +167,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             Route::put('/inventory/{inventoryUnit}', [TenantInventoryController::class, 'update'])
                 ->name('inventory.update');
+
+            Route::get('/profile', [TenantProfileController::class, 'edit'])
+                ->name('profile.edit');
+
+            Route::put('/profile', [TenantProfileController::class, 'update'])
+                ->name('profile.update');
+
+            Route::get('/staff', [TenantStaffController::class, 'index'])
+                ->name('staff.index');
+
+            Route::post('/staff', [TenantStaffController::class, 'store'])
+                ->name('staff.store');
+
+            Route::patch('/staff/{staff}/toggle', [TenantStaffController::class, 'toggleStatus'])
+                ->name('staff.toggle');
         });
 
     // Route checkout
