@@ -1,4 +1,4 @@
-<x-layouts::app.sidebar title="Log audit platform">
+<x-layouts::app title="Log audit platform">
     <main class="mx-auto max-w-6xl space-y-6 p-4 sm:p-8">
         <header>
             <p class="text-sm font-semibold text-amber-800 dark:text-amber-300">
@@ -84,4 +84,4 @@
 
         {{ $logs->links() }}
     </main>
-</x-layouts::app.sidebar>
+</x-layouts::app>

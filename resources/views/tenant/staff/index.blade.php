@@ -1,4 +1,4 @@
-<x-layouts::app.sidebar :title="'Tim & akses — ' . $tenant->name">
+<x-layouts::app :title="'Tim & akses — ' . $tenant->name">
     <main class="mx-auto max-w-5xl space-y-6 p-4 sm:p-8">
         <header>
             <p class="text-sm font-semibold text-amber-800 dark:text-amber-300">
@@ -76,7 +76,7 @@
                 <div class="sm:col-span-3 flex justify-end">
                     <button
                         type="submit"
-                        class="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+                        class="rounded-lg bg-[#1F4D3A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1F4D3A]"
                     >
                         Tambah anggota tim
                     </button>
@@ -156,4 +156,4 @@
             </div>
         </section>
     </main>
-</x-layouts::app.sidebar>
+</x-layouts::app>

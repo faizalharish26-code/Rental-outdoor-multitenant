@@ -1,4 +1,4 @@
-<x-layouts::app.sidebar :title="$product->exists ? 'Edit produk' : 'Tambah produk'">
+<x-layouts::app :title="$product->exists ? 'Edit produk' : 'Tambah produk'">
     <main class="mx-auto max-w-3xl space-y-6 p-4 sm:p-8">
         <a
             class="inline-flex min-h-11 items-center font-semibold underline focus-visible:outline focus-visible:outline-2"
@@ -213,10 +213,10 @@
             <button
                 type="submit"
                 @disabled($categories->isEmpty())
-                class="inline-flex min-h-11 items-center justify-center rounded-lg bg-green-800 px-5 py-2 font-semibold text-white transition hover:bg-green-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+                class="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#1F4D3A] px-5 py-2 font-semibold text-white transition hover:bg-[#173b2c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
                 Simpan produk
             </button>
         </form>
     </main>
-</x-layouts::app.sidebar>
+</x-layouts::app>

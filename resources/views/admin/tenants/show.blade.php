@@ -1,4 +1,4 @@
-<x-layouts::app.sidebar :title="'Detail tenant — ' . $tenant->name">
+<x-layouts::app :title="'Detail tenant — ' . $tenant->name">
     <main class="mx-auto max-w-5xl space-y-6 p-4 sm:p-8">
         <header class="flex flex-wrap items-start justify-between gap-4">
             <div>
@@ -90,7 +90,7 @@
                 <div class="sm:col-span-3 flex justify-end">
                     <button
                         type="submit"
-                        class="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+                        class="rounded-lg bg-[#1F4D3A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1F4D3A]"
                     >
                         Simpan status tenant
                     </button>
@@ -134,4 +134,4 @@
             </section>
         </div>
     </main>
-</x-layouts::app.sidebar>
+</x-layouts::app>

@@ -1,4 +1,4 @@
-<x-layouts::app.sidebar :title="'Ulasan Pelanggan — ' . $tenant->name">
+<x-layouts::app :title="'Ulasan Pelanggan — ' . $tenant->name">
     <main class="mx-auto max-w-5xl space-y-6 p-4 sm:p-8">
         <header class="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -51,4 +51,4 @@
 
         {{ $reviews->links() }}
     </main>
-</x-layouts::app.sidebar>
+</x-layouts::app>

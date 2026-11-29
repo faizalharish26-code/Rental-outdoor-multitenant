@@ -1,4 +1,4 @@
-<x-layouts::app.sidebar title="Daftar tenant">
+<x-layouts::app title="Daftar tenant">
     <main class="mx-auto max-w-6xl space-y-6 p-4 sm:p-8">
         <header class="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -15,7 +15,7 @@
 
             <a
                 href="{{ route('admin.tenants.create') }}"
-                class="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+                class="rounded-lg bg-[#1F4D3A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1F4D3A]"
             >
                 + Daftarkan tenant
             </a>
@@ -97,4 +97,4 @@
 
         {{ $tenants->links() }}
     </main>
-</x-layouts::app.sidebar>
+</x-layouts::app>

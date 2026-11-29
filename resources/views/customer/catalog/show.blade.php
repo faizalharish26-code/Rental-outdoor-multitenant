@@ -1,18 +1,12 @@
-<x-customer>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-slate-800 leading-tight">
-            {{ $product->name }} - {{ $tenant->name }}
-        </h2>
-    </x-slot>
-
+<x-customer :title="$product->name . ' — ' . $tenant->name">
     <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
         {{-- Breadcrumb --}}
-        <nav aria-label="Breadcrumb" class="mb-6 text-sm text-slate-500">
-            <a href="{{ route('customer.tenants.index') }}" class="hover:text-emerald-600">Daftar Rental</a>
+        <nav aria-label="Breadcrumb" class="mb-6 text-sm text-[#58665E]">
+            <a href="{{ route('stores.index') }}" class="hover:text-[#1F4D3A]">Daftar Rental</a>
             <span class="mx-2">/</span>
-            <a href="{{ route('customer.catalog.index', $tenant) }}" class="hover:text-emerald-600">{{ $tenant->name }}</a>
+            <a href="{{ route('customer.catalog.index', $tenant) }}" class="hover:text-[#1F4D3A]">{{ $tenant->name }}</a>
             <span class="mx-2">/</span>
-            <span class="font-medium text-slate-900">{{ $product->name }}</span>
+            <span class="font-semibold text-[#18231D]">{{ $product->name }}</span>
         </nav>
 
         <div class="grid grid-cols-1 gap-8 md:grid-cols-2">

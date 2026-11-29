@@ -1,4 +1,4 @@
-<x-layouts::app.sidebar :title="'Laporan & Pencairan — ' . $tenant->name">
+<x-layouts::app :title="'Laporan & Pencairan — ' . $tenant->name">
     <main class="mx-auto max-w-6xl space-y-6 p-4 sm:p-8">
         <header>
             <p class="text-xs font-bold uppercase tracking-wider text-[#B45309]">{{ $tenant->name }}</p>
@@ -139,4 +139,4 @@
             </section>
         </div>
     </main>
-</x-layouts::app.sidebar>
+</x-layouts::app>

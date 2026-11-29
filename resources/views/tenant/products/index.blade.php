@@ -1,4 +1,4 @@
-<x-layouts::app.sidebar :title="'Produk rental'">
+<x-layouts::app :title="'Produk rental'">
     <main class="mx-auto max-w-6xl space-y-6 p-4 sm:p-8">
         <header class="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -13,7 +13,7 @@
 
             <a
                 href="{{ route('tenant.products.create', $tenant) }}"
-                class="inline-flex min-h-11 items-center rounded-lg bg-green-800 px-4 py-2 font-semibold text-white transition hover:bg-green-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+                class="inline-flex min-h-11 items-center rounded-lg bg-[#1F4D3A] px-4 py-2 font-semibold text-white transition hover:bg-[#173b2c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
             >
                 Tambah produk
             </a>
@@ -33,7 +33,7 @@
                 </p>
                 <a
                     href="{{ route('tenant.products.create', $tenant) }}"
-                    class="mt-5 inline-flex min-h-11 items-center rounded-lg bg-green-800 px-4 py-2 font-semibold text-white hover:bg-green-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+                    class="mt-5 inline-flex min-h-11 items-center rounded-lg bg-[#1F4D3A] px-4 py-2 font-semibold text-white hover:bg-[#173b2c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
                 >
                     Tambah produk
                 </a>
@@ -103,4 +103,4 @@
             <div>{{ $products->links() }}</div>
         @endif
     </main>
-</x-layouts::app.sidebar>
+</x-layouts::app>

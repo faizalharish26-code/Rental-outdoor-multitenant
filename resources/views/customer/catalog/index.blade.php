@@ -1,16 +1,10 @@
-<x-customer>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-slate-800 leading-tight">
-            Katalog - {{ $tenant->name }}
-        </h2>
-    </x-slot>
-
+<x-customer :title="'Katalog ' . $tenant->name . ' — RentalOutdoor'">
     <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {{-- Breadcrumb --}}
-        <nav aria-label="Breadcrumb" class="mb-4 text-sm text-slate-500">
-            <a href="{{ route('customer.tenants.index') }}" class="hover:text-emerald-600">Daftar Rental</a>
+        <nav aria-label="Breadcrumb" class="mb-4 text-sm text-[#58665E]">
+            <a href="{{ route('stores.index') }}" class="hover:text-[#1F4D3A]">Daftar Rental</a>
             <span class="mx-2">/</span>
-            <span class="font-medium text-slate-900">{{ $tenant->name }}</span>
+            <span class="font-semibold text-[#18231D]">{{ $tenant->name }}</span>
         </nav>
 
         {{-- Header Tenant --}}
@@ -54,11 +48,11 @@
             </select>
 
             <div class="flex gap-2">
-                <button type="submit" class="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-700">
+                <button type="submit" class="rounded-lg bg-[#1F4D3A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#173b2c]">
                     Filter
                 </button>
                 @if(!empty($search) || !empty($selectedCategory))
-                    <a href="{{ route('customer.catalog.index', $tenant) }}" class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                    <a href="{{ route('customer.catalog.index', $tenant) }}" class="rounded-lg bg-[#E7EFE7] px-4 py-2.5 text-sm font-semibold text-[#1F4D3A] hover:bg-[#d7e5d7]">
                         Reset
                     </a>
                 @endif

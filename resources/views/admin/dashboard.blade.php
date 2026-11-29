@@ -1,4 +1,4 @@
-<x-layouts::app.sidebar title="Ringkasan platform">
+<x-layouts::app title="Ringkasan platform">
     <main class="mx-auto max-w-6xl space-y-6 p-4 sm:p-8">
         <header class="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -16,7 +16,7 @@
             <div class="flex flex-wrap gap-2">
                 <a
                     href="{{ route('admin.tenants.create') }}"
-                    class="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+                    class="rounded-lg bg-[#1F4D3A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1F4D3A]"
                 >
                     + Daftarkan tenant
                 </a>
@@ -112,4 +112,4 @@
             </section>
         </div>
     </main>
-</x-layouts::app.sidebar>
+</x-layouts::app>

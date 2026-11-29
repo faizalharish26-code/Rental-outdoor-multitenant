@@ -45,7 +45,7 @@
 
             <button
                 type="submit"
-                class="inline-flex min-h-11 items-center rounded-lg bg-green-800 px-4 py-2 font-semibold text-white hover:bg-green-700"
+                class="inline-flex min-h-11 items-center rounded-lg bg-[#1F4D3A] px-4 py-2 font-semibold text-white hover:bg-[#173b2c]"
             >
                 Terapkan filter
             </button>

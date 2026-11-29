@@ -105,7 +105,7 @@
                         type="button"
                         wire:click="addProduct({{ $product->id }})"
                         @disabled($product->ready_units_count < 1)
-                        class="min-h-11 rounded-lg bg-green-800 px-4 py-2 font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-zinc-400"
+                        class="min-h-11 rounded-lg bg-[#1F4D3A] px-4 py-2 font-semibold text-white hover:bg-[#173b2c] disabled:cursor-not-allowed disabled:bg-zinc-400"
                     >
                         Tambah
                     </button>
@@ -174,7 +174,7 @@
             <button
                 type="button"
                 wire:click="submitOrder"
-                class="min-h-12 rounded-lg bg-green-800 px-5 py-2 font-semibold text-white hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-200"
+                class="min-h-12 rounded-lg bg-[#1F4D3A] px-5 py-2 font-semibold text-white hover:bg-[#173b2c] focus:outline-none focus:ring-4 focus:ring-green-200"
             >
                 Buat pesanan
             </button>

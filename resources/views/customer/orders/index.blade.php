@@ -13,7 +13,7 @@
 
             <a
                 href="{{ route('checkout') }}"
-                class="inline-flex min-h-11 items-center rounded-lg bg-green-800 px-4 py-2 font-semibold text-white hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-200"
+                class="inline-flex min-h-11 items-center rounded-lg bg-[#1F4D3A] px-4 py-2 font-semibold text-white hover:bg-[#173b2c] focus:outline-none focus:ring-4 focus:ring-green-200"
             >
                 Buat pesanan
             </a>

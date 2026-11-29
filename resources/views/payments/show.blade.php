@@ -53,7 +53,7 @@
                     <p class="text-sm text-zinc-600 dark:text-zinc-300">Mode simulasi untuk pengembangan lokal. Tombol ini tidak melakukan transaksi uang sungguhan.</p>
                     <form method="POST" action="{{ route('payments.simulate', $order) }}" class="mt-4">
                         @csrf
-                        <button type="submit" class="inline-flex min-h-12 items-center rounded-xl bg-green-800 px-5 py-3 font-semibold text-white hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-200 dark:focus:ring-green-900">
+                        <button type="submit" class="inline-flex min-h-12 items-center rounded-xl bg-[#1F4D3A] px-5 py-3 font-semibold text-white hover:bg-[#173b2c] focus:outline-none focus:ring-4 focus:ring-green-200 dark:focus:ring-green-900">
                             Simulasikan pembayaran DP
                         </button>
                     </form>

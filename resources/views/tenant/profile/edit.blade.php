@@ -1,4 +1,4 @@
-<x-layouts::app.sidebar :title="'Profil toko — ' . $tenant->name">
+<x-layouts::app :title="'Profil toko — ' . $tenant->name">
     <main class="mx-auto max-w-3xl space-y-6 p-4 sm:p-8">
         <header>
             <p class="text-sm font-semibold text-amber-800 dark:text-amber-300">
@@ -173,4 +173,4 @@
             </div>
         </form>
     </main>
-</x-layouts::app.sidebar>
+</x-layouts::app>

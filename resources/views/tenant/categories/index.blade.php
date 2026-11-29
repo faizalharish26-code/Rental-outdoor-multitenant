@@ -1,4 +1,4 @@
-<x-layouts::app.sidebar :title="'Kategori produk'">
+<x-layouts::app :title="'Kategori produk'">
     <main class="mx-auto max-w-6xl space-y-6 p-4 sm:p-8">
         <header class="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -23,7 +23,7 @@
 
                 <a
                     href="{{ route('tenant.categories.create', $tenant) }}"
-                    class="inline-flex min-h-11 items-center rounded-lg bg-green-800 px-4 py-2 font-semibold text-white hover:bg-green-700"
+                    class="inline-flex min-h-11 items-center rounded-lg bg-[#1F4D3A] px-4 py-2 font-semibold text-white hover:bg-[#173b2c]"
                 >
                     Tambah kategori
                 </a>
@@ -62,7 +62,7 @@
 
                 <a
                     href="{{ route('tenant.categories.create', $tenant) }}"
-                    class="mt-5 inline-flex min-h-11 items-center rounded-lg bg-green-800 px-4 py-2 font-semibold text-white hover:bg-green-700"
+                    class="mt-5 inline-flex min-h-11 items-center rounded-lg bg-[#1F4D3A] px-4 py-2 font-semibold text-white hover:bg-[#173b2c]"
                 >
                     Tambah kategori
                 </a>
@@ -113,4 +113,4 @@
 
         {{ $categories->links() }}
     </main>
-</x-layouts::app.sidebar>
+</x-layouts::app>

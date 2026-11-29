@@ -1,4 +1,4 @@
-<x-layouts::app.sidebar :title="$unit->exists ? 'Edit unit inventaris' : 'Tambah unit inventaris'">
+<x-layouts::app :title="$unit->exists ? 'Edit unit inventaris' : 'Tambah unit inventaris'">
     <main class="mx-auto max-w-3xl space-y-6 p-4 sm:p-8">
         <header>
             <p class="text-sm font-semibold text-amber-800 dark:text-amber-300">
@@ -99,7 +99,7 @@
             </div>
 
             <div class="flex flex-wrap gap-3">
-                <button class="min-h-11 rounded-lg bg-green-800 px-4 py-2 font-semibold text-white hover:bg-green-700">
+                <button class="min-h-11 rounded-lg bg-[#1F4D3A] px-4 py-2 font-semibold text-white hover:bg-[#173b2c]">
                     Simpan
                 </button>
                 <a href="{{ route('tenant.inventory.index', $tenant) }}"
@@ -109,4 +109,4 @@
             </div>
         </form>
     </main>
-</x-layouts::app.sidebar>
+</x-layouts::app>
