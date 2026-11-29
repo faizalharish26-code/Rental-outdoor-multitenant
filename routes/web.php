@@ -1,27 +1,68 @@
 <?php
 
+use App\Http\Controllers\CustomerCatalogController;
 use App\Http\Controllers\CustomerPaymentController;
+use App\Http\Controllers\CustomerTenantController;
+use App\Http\Controllers\GlobalCatalogController;
 use App\Http\Controllers\TenantCategoryController;
 use App\Http\Controllers\TenantDashboardController;
 use App\Http\Controllers\TenantInventoryController;
 use App\Http\Controllers\TenantOrderController;
 use App\Http\Controllers\TenantProductController;
 use App\Livewire\CheckoutForm;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\CustomerCatalogController;
-use App\Http\Controllers\CustomerTenantController;
 use App\Livewire\StoreDirectory;
+use App\Models\Product;
+use App\Models\Tenant;
+use Illuminate\Support\Facades\Route;
 
+// Route Beranda Utama (alur pertama saat buka aplikasi)
+Route::get('/', function () {
+    $featuredStores = Tenant::query()
+        ->where('status', 'active')
+        ->withCount('products')
+        ->latest()
+        ->take(3)
+        ->get();
 
-Route::view('/', 'welcome')->name('home');
+    $latestProducts = Product::query()
+        ->with('tenant')
+        ->whereHas('tenant', fn ($q) => $q->where('status', 'active'))
+        ->latest()
+        ->take(6)
+        ->get();
+
+    return view('dashboard', [
+        'featuredStores' => $featuredStores,
+        'latestProducts' => $latestProducts,
+    ]);
+})->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::view('dashboard', 'dashboard')->name('dashboard');
+    Route::get('/dashboard', function () {
+        $featuredStores = Tenant::query()
+            ->where('status', 'active')
+            ->withCount('products')
+            ->latest()
+            ->take(3)
+            ->get();
+
+        $latestProducts = Product::query()
+            ->with('tenant')
+            ->whereHas('tenant', fn ($q) => $q->where('status', 'active'))
+            ->latest()
+            ->take(6)
+            ->get();
+
+        return view('dashboard', [
+            'featuredStores' => $featuredStores,
+            'latestProducts' => $latestProducts,
+        ]);
+    })->name('dashboard');
 
     Route::get('/orders/{order}/payment', [CustomerPaymentController::class, 'show'])->name('payments.show');
     Route::post('/orders/{order}/payment/simulate', [CustomerPaymentController::class, 'simulate'])->name('payments.simulate');
 
-    // Route tenant: dashboard admin, produk, dan kategori
+    // Route tenant: dashboard admin, produk, inventaris, order, dan kategori
     Route::prefix('tenant/{tenant:slug}')
         ->name('tenant.')
         ->scopeBindings()
@@ -73,6 +114,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             Route::delete('/categories/{category}', [TenantCategoryController::class, 'destroy'])
                 ->name('categories.destroy');
+
             Route::get('/inventory', [TenantInventoryController::class, 'index'])
                 ->name('inventory.index');
 
@@ -93,7 +135,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/checkout', CheckoutForm::class)->name('checkout');
 });
 
-// Route Publik Katalog Pelanggan (F1)
+// Route Publik Katalog Pelanggan, Direktori Toko & Katalog Global
+Route::livewire('/toko-outdoor', StoreDirectory::class)
+    ->name('stores.index');
+
+Route::get('/katalog', [GlobalCatalogController::class, 'index'])
+    ->name('customer.catalog.all');
+
 Route::get('/tenants', [CustomerTenantController::class, 'index'])
     ->name('customer.tenants.index');
 
@@ -103,6 +151,5 @@ Route::scopeBindings()->group(function () {
     Route::get('/t/{tenant:slug}/catalog/{product:slug}', [CustomerCatalogController::class, 'show'])
         ->name('customer.catalog.show');
 });
-
 
 require __DIR__.'/settings.php';
