@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         @include('partials.head')
     </head>
 
-    <body class="min-h-screen bg-white dark:bg-zinc-800">
+    <body class="min-h-screen bg-[#F5F1E8] text-[#18231D] antialiased dark:bg-zinc-900 dark:text-zinc-100">
         @php
             $routeTenant = request()->route('tenant');
             $tenantContext = $routeTenant instanceof \App\Models\Tenant
@@ -19,7 +19,7 @@
         <flux:sidebar
             sticky
             collapsible="mobile"
-            class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900"
+            class="border-e border-[#DCE3DB] bg-white dark:border-zinc-700 dark:bg-zinc-950"
         >
             <flux:sidebar.header>
                 <x-app-logo
