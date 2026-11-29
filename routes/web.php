@@ -9,6 +9,8 @@ use App\Http\Controllers\TenantDashboardController;
 use App\Http\Controllers\TenantInventoryController;
 use App\Http\Controllers\TenantOrderController;
 use App\Http\Controllers\TenantProductController;
+use App\Http\Controllers\TenantProfileController;
+use App\Http\Controllers\TenantStaffController;
 use App\Livewire\CheckoutForm;
 use Illuminate\Support\Facades\Route;
 
@@ -88,6 +90,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             Route::put('/inventory/{inventoryUnit}', [TenantInventoryController::class, 'update'])
                 ->name('inventory.update');
+
+            Route::get('/profile', [TenantProfileController::class, 'edit'])
+                ->name('profile.edit');
+
+            Route::put('/profile', [TenantProfileController::class, 'update'])
+                ->name('profile.update');
+
+            Route::get('/staff', [TenantStaffController::class, 'index'])
+                ->name('staff.index');
+
+            Route::post('/staff', [TenantStaffController::class, 'store'])
+                ->name('staff.store');
+
+            Route::patch('/staff/{staff}/toggle', [TenantStaffController::class, 'toggleStatus'])
+                ->name('staff.toggle');
         });
 
     // Route checkout

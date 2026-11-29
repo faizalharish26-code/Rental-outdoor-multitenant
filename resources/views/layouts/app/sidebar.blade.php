@@ -81,6 +81,24 @@
                         >
                             Inventaris
                         </flux:sidebar.item>
+
+                        <flux:sidebar.item
+                            icon="building-storefront"
+                            :href="route('tenant.profile.edit', $tenantContext)"
+                            :current="request()->routeIs('tenant.profile.*')"
+                            wire:navigate
+                        >
+                            Profil Toko
+                        </flux:sidebar.item>
+
+                        <flux:sidebar.item
+                            icon="users"
+                            :href="route('tenant.staff.index', $tenantContext)"
+                            :current="request()->routeIs('tenant.staff.*')"
+                            wire:navigate
+                        >
+                            Tim &amp; Akses
+                        </flux:sidebar.item>
                     @else
                         <flux:sidebar.item
                             icon="home"
