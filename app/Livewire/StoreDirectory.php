@@ -4,9 +4,11 @@ namespace App\Livewire;
 
 use App\Models\Tenant;
 use Illuminate\Support\Facades\Schema;
+use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
+#[Layout('layouts.customer')]
 class StoreDirectory extends Component
 {
     #[Url(except: '')]
@@ -86,7 +88,7 @@ class StoreDirectory extends Component
             ]);
 
         if (filled($this->search)) {
-            $term = '%' . trim($this->search) . '%';
+            $term = '%'.trim($this->search).'%';
             $query->where(function ($q) use ($term, $hasCityColumn, $hasAddressColumn) {
                 $q->where('name', 'like', $term)
                     ->orWhere('slug', 'like', $term);

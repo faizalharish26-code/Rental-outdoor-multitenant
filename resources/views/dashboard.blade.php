@@ -52,21 +52,80 @@
                 <a href="#cara-sewa" class="text-sm font-medium text-slate-500 hover:text-[#214635] transition-colors">Cara Sewa</a>
             </nav>
 
-            <div class="flex items-center gap-3">
-                @if (\Illuminate\Support\Facades\Route::has('login'))
-                    <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#E7EDE7] hover:bg-[#d8e3d8] text-[#214635] font-semibold text-sm transition-all">
-                        <i data-lucide="user" class="w-4 h-4"></i>
-                        <span>Daftar / Login</span>
+            @php
+                $managedTenant = auth()->check()
+                    ? auth()->user()->tenantStaff()->where('is_active', true)->with('tenant')->first()?->tenant
+                    : null;
+            @endphp
+
+            <div class="flex flex-wrap items-center gap-2">
+                @auth
+                    <a href="{{ route('customer.orders.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E7EDE7] hover:bg-[#d8e3d8] text-[#214635] font-semibold text-xs sm:text-sm transition-all">
+                        <span>Pesanan Saya</span>
                     </a>
-                @elseif (\Illuminate\Support\Facades\Route::has('register'))
-                    <a href="{{ route('register') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#E7EDE7] hover:bg-[#d8e3d8] text-[#214635] font-semibold text-sm transition-all">
-                        <i data-lucide="user" class="w-4 h-4"></i>
-                        <span>Daftar / Login</span>
-                    </a>
-                @endif
+                    @if ($managedTenant)
+                        <a href="{{ route('tenant.dashboard', $managedTenant) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#214635] hover:bg-[#183528] text-white font-semibold text-xs sm:text-sm transition-all">
+                            <span>Admin Toko</span>
+                        </a>
+                    @endif
+                    @if (auth()->user()->isPlatformAdmin())
+                        <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold text-xs sm:text-sm transition-all">
+                            <span>Super Admin</span>
+                        </a>
+                    @endif
+                    <form method="POST" action="{{ route('logout') }}" class="inline">
+                        @csrf
+                        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-300 hover:bg-stone-100 text-slate-700 font-semibold text-xs sm:text-sm transition-all cursor-pointer">
+                            Keluar
+                        </button>
+                    </form>
+                @else
+                    @if (\Illuminate\Support\Facades\Route::has('login'))
+                        <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#E7EDE7] hover:bg-[#d8e3d8] text-[#214635] font-semibold text-sm transition-all">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                            <span>Daftar / Login</span>
+                        </a>
+                    @elseif (\Illuminate\Support\Facades\Route::has('register'))
+                        <a href="{{ route('register') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#E7EDE7] hover:bg-[#d8e3d8] text-[#214635] font-semibold text-sm transition-all">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                            <span>Daftar / Login</span>
+                        </a>
+                    @endif
+                @endauth
             </div>
         </div>
     </header>
+
+    @auth
+        <div class="bg-[#E7EDE7]/70 border-b border-stone-200/80">
+            <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-sm">
+                <p class="text-[#214635] font-medium">
+                    Halo, <span class="font-bold">{{ auth()->user()->name }}</span>
+                </p>
+                <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                    <a href="{{ route('checkout') }}" class="rounded-lg bg-white border border-stone-200 px-3 py-1.5 font-semibold text-[#214635] hover:bg-stone-50">
+                        Checkout Sewa
+                    </a>
+                    <a href="{{ route('customer.orders.index') }}" class="rounded-lg bg-white border border-stone-200 px-3 py-1.5 font-semibold text-[#214635] hover:bg-stone-50">
+                        Pesanan Saya
+                    </a>
+                    @if ($managedTenant)
+                        <a href="{{ route('tenant.dashboard', $managedTenant) }}" class="rounded-lg bg-white border border-stone-200 px-3 py-1.5 font-semibold text-[#214635] hover:bg-stone-50">
+                            Kelola {{ $managedTenant->name }}
+                        </a>
+                    @endif
+                    @if (auth()->user()->isPlatformAdmin())
+                        <a href="{{ route('admin.dashboard') }}" class="rounded-lg bg-white border border-stone-200 px-3 py-1.5 font-semibold text-[#214635] hover:bg-stone-50">
+                            Panel Super Admin
+                        </a>
+                    @endif
+                    <a href="{{ route('profile.edit') }}" class="rounded-lg bg-white border border-stone-200 px-3 py-1.5 font-medium text-slate-600 hover:bg-stone-50">
+                        Pengaturan Akun
+                    </a>
+                </div>
+            </div>
+        </div>
+    @endauth
 
     <!-- ==========================================
          MAIN BERANDA

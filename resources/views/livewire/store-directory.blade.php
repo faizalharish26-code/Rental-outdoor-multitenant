@@ -1,73 +1,7 @@
 <div>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        if (window.tailwind) {
-            tailwind.config = {
-                theme: {
-                    extend: {
-                        fontFamily: {
-                            sans: ['Inter', 'sans-serif'],
-                            display: ['Plus Jakarta Sans', 'sans-serif'],
-                        }
-                    }
-                }
-            };
-        }
-    </script>
 
-    <div class="bg-[#F6F3EB] text-slate-800 font-sans antialiased selection:bg-[#214635] selection:text-white min-h-screen flex flex-col">
-        <!-- Navbar -->
-        <header class="bg-white sticky top-0 z-40 border-b border-stone-200/60 shadow-xs">
-            <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-                <a href="{{ route('home') }}" class="flex items-center gap-3 group">
-                    <div class="w-10 h-10 rounded-xl bg-[#214635] flex items-center justify-center text-white shadow-sm group-hover:bg-[#183528] transition-colors">
-                        <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M16 5L3 26H29L16 5Z" fill="#78907A"/>
-                            <path d="M16 14L9 26H23L16 14Z" fill="#FFFFFF"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <span class="font-display font-bold text-xl tracking-tight text-[#214635] block leading-none">NusaCamp</span>
-                        <span class="text-[11px] font-medium text-[#78907A] tracking-wide uppercase">Outdoor Rental Hub</span>
-                    </div>
-                </a>
-
-                <nav class="hidden md:flex items-center gap-8">
-                    <a href="{{ route('home') }}" class="text-sm font-medium text-slate-500 hover:text-[#214635] transition-colors">Beranda</a>
-                    <a href="#daftar-toko" class="text-sm font-semibold text-[#214635] relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-[#214635] after:rounded-full">Temukan Toko</a>
-                    @if (\Illuminate\Support\Facades\Route::has('customer.catalog.all'))
-                        <a href="{{ route('customer.catalog.all') }}" class="text-sm font-medium text-slate-500 hover:text-[#214635] transition-colors">Katalog Alat</a>
-                    @endif
-                    <button type="button" wire:click="toggleHowModal(true)" class="text-sm font-medium text-slate-500 hover:text-[#214635] transition-colors cursor-pointer">Cara Sewa</button>
-                </nav>
-
-                <div class="flex items-center gap-3">
-                    @auth
-                        <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#E7EDE7] hover:bg-[#d8e3d8] text-[#214635] font-semibold text-sm transition-all">
-                            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-                            <span>Dashboard</span>
-                        </a>
-                    @else
-                        @if (\Illuminate\Support\Facades\Route::has('register'))
-                            <a href="{{ route('register') }}" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-[#214635] hover:bg-[#E7EDE7]/60 transition-colors">
-                                Daftar
-                            </a>
-                        @endif
-                        @if (\Illuminate\Support\Facades\Route::has('login'))
-                            <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#E7EDE7] hover:bg-[#d8e3d8] text-[#214635] font-semibold text-sm transition-all">
-                                <i data-lucide="user" class="w-4 h-4"></i>
-                                <span>Masuk</span>
-                            </a>
-                        @endif
-                    @endauth
-                </div>
-            </div>
-        </header>
-
+    <div class="bg-[#F5F1E8] text-[#18231D] font-sans antialiased min-h-screen flex flex-col">
         <!-- Main -->
         <main class="flex-grow max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-20">
             <!-- Hero -->
