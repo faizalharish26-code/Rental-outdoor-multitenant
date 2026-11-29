@@ -10,6 +10,7 @@ use App\Livewire\CheckoutForm;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CustomerCatalogController;
 use App\Http\Controllers\CustomerTenantController;
+use App\Livewire\StoreDirectory;
 
 
 Route::view('/', 'welcome')->name('home');
@@ -102,5 +103,6 @@ Route::scopeBindings()->group(function () {
     Route::get('/t/{tenant:slug}/catalog/{product:slug}', [CustomerCatalogController::class, 'show'])
         ->name('customer.catalog.show');
 });
+
 
 require __DIR__.'/settings.php';
