@@ -4,9 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Product;
 use App\Models\Review;
+use App\Models\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -58,26 +61,26 @@ class ReviewController extends Controller
         ]);
 
         return redirect()
-            ->route('my-orders.show', $order)
+            ->route('customer.orders.show', $order)
             ->with('success', 'Ulasan berhasil dikirim. Terima kasih!');
     }
 
-    public function tenantIndex(Request $request): View
+    public function tenantIndex(Tenant $tenant): View
     {
-        $tenantId = (int) $request->user()->tenant_id;
-        abort_unless($tenantId > 0, 403);
+        Gate::authorize('viewAny', [Product::class, $tenant]);
 
         $reviews = Review::query()
-            ->where('tenant_id', $tenantId)
+            ->where('tenant_id', $tenant->id)
             ->with(['user', 'product', 'order'])
             ->latest()
             ->paginate(15);
 
         $averageRating = round((float) Review::query()
-            ->where('tenant_id', $tenantId)
+            ->where('tenant_id', $tenant->id)
             ->avg('rating'), 1);
 
         return view('tenant.reviews.index', [
+            'tenant' => $tenant,
             'reviews' => $reviews,
             'averageRating' => $averageRating,
         ]);

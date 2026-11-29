@@ -25,12 +25,19 @@ class RentalCartController extends Controller
 
     public function add(Request $request, Product $product): RedirectResponse
     {
+        $product->loadMissing('tenant');
+        abort_unless($product->is_available && $product->tenant?->status === 'active', 404);
+
         $validated = $request->validate([
-            'quantity' => ['required', 'integer', 'min:1'],
-            'start_date' => ['required', 'date', 'after_or_equal:today'],
-            'end_date' => ['required', 'date', 'after_or_equal:start_date'],
+            'quantity' => ['nullable', 'integer', 'min:1', 'max:30'],
+            'start_date' => ['nullable', 'date', 'after_or_equal:today'],
+            'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
             'replace_tenant_cart' => ['nullable', 'boolean'],
         ]);
+
+        $startDate = $validated['start_date'] ?? now()->toDateString();
+        $endDate = $validated['end_date'] ?? now()->addDay()->toDateString();
+        $qty = (int) ($validated['quantity'] ?? 1);
 
         $cart = $this->getCart();
         $incomingTenantId = (int) $product->tenant_id;
@@ -54,12 +61,9 @@ class RentalCartController extends Controller
 
         $cart['tenant_id'] = $incomingTenantId;
 
-        $days = Carbon::parse($validated['start_date'])
-            ->diffInDays(Carbon::parse($validated['end_date'])) + 1;
-
-        $dailyPrice = (float) ($product->daily_price ?? $product->price ?? 0);
-        $qty = (int) $validated['quantity'];
-        $lineKey = $product->id.'_'.$validated['start_date'].'_'.$validated['end_date'];
+        $days = max(1, Carbon::parse($startDate)->diffInDays(Carbon::parse($endDate)) + 1);
+        $dailyPrice = (float) ($product->rental_price_per_day ?? 0);
+        $lineKey = $product->id.'_'.$startDate.'_'.$endDate;
 
         if (isset($cart['items'][$lineKey])) {
             $cart['items'][$lineKey]['quantity'] += $qty;
@@ -70,8 +74,8 @@ class RentalCartController extends Controller
                 'name' => $product->name,
                 'daily_price' => $dailyPrice,
                 'quantity' => $qty,
-                'start_date' => $validated['start_date'],
-                'end_date' => $validated['end_date'],
+                'start_date' => $startDate,
+                'end_date' => $endDate,
                 'days' => $days,
                 'subtotal' => $qty * $days * $dailyPrice,
             ];
@@ -105,6 +109,9 @@ class RentalCartController extends Controller
         return back()->with('success', 'Keranjang sewa dikosongkan.');
     }
 
+    /**
+     * @return array{tenant_id: int|null, items: array<string, array<string, mixed>>}
+     */
     private function getCart(): array
     {
         return session()->get(self::SESSION_KEY, [
@@ -113,6 +120,10 @@ class RentalCartController extends Controller
         ]);
     }
 
+    /**
+     * @param  array{tenant_id: int|null, items: array<string, array<string, mixed>>}  $cart
+     * @return array{total_items: int, total_amount: float}
+     */
     private function calculateSummary(array $cart): array
     {
         $totalItems = 0;

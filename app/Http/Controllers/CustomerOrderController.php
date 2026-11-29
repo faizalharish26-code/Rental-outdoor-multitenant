@@ -12,7 +12,7 @@ class CustomerOrderController extends Controller
     {
         $orders = Order::query()
             ->where('user_id', $request->user()->id)
-            ->with(['tenant', 'items.product'])
+            ->with(['tenant:id,name,slug', 'payment', 'items.product'])
             ->latest()
             ->paginate(10);
 
@@ -25,7 +25,7 @@ class CustomerOrderController extends Controller
     {
         abort_unless((int) $order->user_id === (int) $request->user()->id, 403);
 
-        $order->load(['tenant', 'items.product', 'reviews', 'disputes']);
+        $order->load(['tenant', 'payment', 'items.product', 'reviews', 'disputes']);
 
         return view('customer.orders.show', [
             'order' => $order,

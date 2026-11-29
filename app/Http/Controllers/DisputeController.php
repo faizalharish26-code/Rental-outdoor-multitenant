@@ -5,9 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Dispute;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Product;
+use App\Models\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class DisputeController extends Controller
@@ -58,10 +61,10 @@ class DisputeController extends Controller
             ->with('success', 'Laporan sengketa berhasil dikirim ke pihak toko.');
     }
 
-    public function recordReturnDamage(Request $request, Order $order): RedirectResponse
+    public function recordReturnDamage(Request $request, Tenant $tenant, Order $order): RedirectResponse
     {
-        $tenantId = (int) $request->user()->tenant_id;
-        abort_unless($tenantId > 0 && (int) $order->tenant_id === $tenantId, 403);
+        Gate::authorize('viewAny', [Product::class, $tenant]);
+        abort_unless((int) $order->tenant_id === (int) $tenant->id, 404);
 
         $validated = $request->validate([
             'order_item_id' => ['nullable', 'uuid', 'exists:order_items,id'],
@@ -78,9 +81,9 @@ class DisputeController extends Controller
             abort_unless($belongsToOrder, 422);
         }
 
-        DB::transaction(function () use ($order, $tenantId, $validated) {
+        DB::transaction(function () use ($order, $tenant, $validated): void {
             Dispute::create([
-                'tenant_id' => $tenantId,
+                'tenant_id' => $tenant->id,
                 'user_id' => $order->user_id,
                 'order_id' => $order->id,
                 'order_item_id' => $validated['order_item_id'] ?? null,
@@ -91,12 +94,6 @@ class DisputeController extends Controller
                 'resolution_notes' => 'Dicatat oleh operasional toko saat inspeksi pengembalian.',
                 'resolved_at' => (float) $validated['fine_amount'] > 0 ? null : now(),
             ]);
-
-            if ((float) $validated['fine_amount'] > 0) {
-                $order->update([
-                    'status' => 'disputed',
-                ]);
-            }
         });
 
         return back()->with('success', 'Catatan kondisi pengembalian dan denda kerusakan tersimpan.');

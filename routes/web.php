@@ -7,7 +7,6 @@ use App\Http\Controllers\CustomerCatalogController;
 use App\Http\Controllers\CustomerOrderController;
 use App\Http\Controllers\CustomerPaymentController;
 use App\Http\Controllers\CustomerTenantController;
-use App\Http\Controllers\GlobalCatalogController;
 use App\Http\Controllers\DisputeController;
 use App\Http\Controllers\GlobalCatalogController;
 use App\Http\Controllers\RentalCartController;

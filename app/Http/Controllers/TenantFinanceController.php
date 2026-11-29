@@ -3,46 +3,49 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\Product;
+use App\Models\Tenant;
 use App\Models\TenantPayout;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class TenantFinanceController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Tenant $tenant): View
     {
-        $tenantId = (int) $request->user()->tenant_id;
-        abort_unless($tenantId > 0, 403);
+        Gate::authorize('viewAny', [Product::class, $tenant]);
 
         $completedOrdersQuery = Order::query()
-            ->where('tenant_id', $tenantId)
+            ->where('tenant_id', $tenant->id)
             ->where('status', 'completed');
 
         $totalGrossRevenue = (float) (clone $completedOrdersQuery)->sum('total_amount');
 
         $totalRequestedOrPaid = (float) TenantPayout::query()
-            ->where('tenant_id', $tenantId)
-            ->whereIn('status', ['pending', 'approved', 'paid'])
+            ->where('tenant_id', $tenant->id)
+            ->whereIn('status', ['pending', 'approved', 'paid', 'completed'])
             ->sum('amount');
 
         $availableBalance = max(0.0, $totalGrossRevenue - $totalRequestedOrPaid);
 
         $orders = Order::query()
-            ->where('tenant_id', $tenantId)
+            ->where('tenant_id', $tenant->id)
             ->with('user')
             ->latest()
             ->paginate(10, ['*'], 'orders_page');
 
         $payouts = TenantPayout::query()
-            ->where('tenant_id', $tenantId)
+            ->where('tenant_id', $tenant->id)
             ->latest()
             ->paginate(10, ['*'], 'payouts_page');
 
         return view('tenant.finance.index', [
+            'tenant' => $tenant,
             'totalGrossRevenue' => $totalGrossRevenue,
             'totalRequestedOrPaid' => $totalRequestedOrPaid,
             'availableBalance' => $availableBalance,
@@ -51,25 +54,31 @@ class TenantFinanceController extends Controller
         ]);
     }
 
-    public function storePayout(Request $request): RedirectResponse
+    public function storePayout(Request $request, Tenant $tenant): RedirectResponse
     {
-        $tenantId = (int) $request->user()->tenant_id;
-        abort_unless($tenantId > 0, 403);
+        $user = $request->user();
+        $isOwner = $user !== null && $user->tenantStaff()
+            ->where('tenant_id', $tenant->id)
+            ->where('role', 'owner')
+            ->where('is_active', true)
+            ->exists();
+
+        abort_unless($isOwner, 403);
 
         $validated = $request->validate([
             'amount' => ['required', 'numeric', 'min:10000'],
         ]);
 
-        DB::transaction(function () use ($tenantId, $validated) {
+        DB::transaction(function () use ($tenant, $validated): void {
             $totalGrossRevenue = (float) Order::query()
-                ->where('tenant_id', $tenantId)
+                ->where('tenant_id', $tenant->id)
                 ->where('status', 'completed')
                 ->lockForUpdate()
                 ->sum('total_amount');
 
             $totalRequestedOrPaid = (float) TenantPayout::query()
-                ->where('tenant_id', $tenantId)
-                ->whereIn('status', ['pending', 'approved', 'paid'])
+                ->where('tenant_id', $tenant->id)
+                ->whereIn('status', ['pending', 'approved', 'paid', 'completed'])
                 ->lockForUpdate()
                 ->sum('amount');
 
@@ -83,7 +92,7 @@ class TenantFinanceController extends Controller
             }
 
             TenantPayout::create([
-                'tenant_id' => $tenantId,
+                'tenant_id' => $tenant->id,
                 'order_id' => null,
                 'amount' => $requestedAmount,
                 'status' => 'pending',

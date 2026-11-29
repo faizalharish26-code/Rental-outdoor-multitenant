@@ -86,16 +86,22 @@
                             </div>
                         </dl>
 
-                        @if ($order->payment)
-                            <div class="mt-5 border-t border-zinc-200 pt-4 dark:border-zinc-700">
+                        <div class="mt-5 flex flex-wrap gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-700">
+                            <a
+                                href="{{ route('customer.orders.show', $order) }}"
+                                class="inline-flex min-h-11 items-center rounded-lg bg-[#1F4D3A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#173b2c]"
+                            >
+                                Detail pesanan
+                            </a>
+                            @if ($order->payment)
                                 <a
                                     href="{{ route('payments.show', $order) }}"
-                                    class="inline-flex min-h-11 items-center rounded-lg border-2 border-green-800 px-4 py-2 font-semibold text-green-900 hover:bg-green-50 dark:text-green-200 dark:hover:bg-green-950"
+                                    class="inline-flex min-h-11 items-center rounded-lg border-2 border-[#1F4D3A] px-4 py-2 text-sm font-semibold text-[#1F4D3A] hover:bg-[#E7EFE7]"
                                 >
                                     Lihat pembayaran dan rincian
                                 </a>
-                            </div>
-                        @endif
+                            @endif
+                        </div>
                     </article>
                 @endforeach
             </section>

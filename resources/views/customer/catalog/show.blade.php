@@ -70,45 +70,57 @@
                 </div>
 
                 {{-- Aksi Sewa & Keranjang --}}
-                <div class="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                    @if (session('cart_success'))
-                        <div class="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
-                            {{ session('cart_success') }}
+                <div class="mt-8 rounded-xl border border-[#DCE3DB] bg-[#F5F1E8] p-4">
+                    @if (session('success'))
+                        <div class="mb-3 rounded-lg border border-emerald-200 bg-[#E7EFE7] px-3 py-2 text-xs font-medium text-[#1F4D3A]">
+                            {{ session('success') }}
+                        </div>
+                    @endif
+
+                    @if (session('cart_tenant_conflict'))
+                        <div class="mb-3 rounded-lg border border-amber-300 bg-[#FFF1D9] px-3 py-2 text-xs text-[#B45309]">
+                            Keranjang sewa Anda saat ini berisi alat dari toko lain. Kosongkan keranjang dulu atau klik tombol di bawah untuk mengganti toko.
                         </div>
                     @endif
 
                     @auth
-                        <p class="text-sm text-slate-700">
-                            Atur tanggal mulai dan durasi sewa langsung di halaman checkout atau kumpulkan dulu ke keranjang.
+                        <p class="text-sm text-[#58665E]">
+                            Atur tanggal sewa langsung di halaman checkout atau masukkan dulu ke keranjang sewa.
                         </p>
                         <div class="mt-3 flex flex-col gap-2 sm:flex-row">
                             <a
-                                href="{{ route('checkout', ['product' => $product->slug, 'tenant' => $tenant->slug]) }}"
-                                class="flex-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-emerald-700"
+                                href="{{ route('checkout') }}"
+                                class="flex-1 rounded-lg bg-[#1F4D3A] px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-[#173b2c]"
                             >
                                 Sewa Sekarang
                             </a>
                             <form
-                                action="{{ route('cart.add', ['product' => $product->slug, 'tenant' => $tenant->slug]) }}"
+                                action="{{ route('rental.cart.add', $product) }}"
                                 method="POST"
                                 class="flex-1"
                             >
                                 @csrf
+                                <input type="hidden" name="quantity" value="1">
+                                <input type="hidden" name="start_date" value="{{ now()->toDateString() }}">
+                                <input type="hidden" name="end_date" value="{{ now()->addDay()->toDateString() }}">
+                                @if (session('cart_tenant_conflict'))
+                                    <input type="hidden" name="replace_tenant_cart" value="1">
+                                @endif
                                 <button
                                     type="submit"
-                                    class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                                    class="w-full rounded-lg bg-[#E7EFE7] px-4 py-2.5 text-sm font-semibold text-[#1F4D3A] transition hover:bg-[#d7e5d7]"
                                 >
-                                    + Masukkan Keranjang
+                                    {{ session('cart_tenant_conflict') ? 'Ganti Keranjang & Tambah' : '+ Masukkan Keranjang' }}
                                 </button>
                             </form>
                         </div>
                     @else
-                        <p class="text-sm text-slate-700">Silakan masuk terlebih dahulu untuk mulai menyewa perlengkapan ini.</p>
+                        <p class="text-sm text-[#58665E]">Silakan masuk terlebih dahulu untuk mulai menyewa perlengkapan ini.</p>
                         <div class="mt-3 flex flex-col gap-2 sm:flex-row">
-                            <a href="{{ route('login', ['redirect' => url()->current()]) }}" class="flex-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-emerald-700">
+                            <a href="{{ route('login', ['redirect' => url()->current()]) }}" class="flex-1 rounded-lg bg-[#1F4D3A] px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#173b2c]">
                                 Masuk untuk Menyewa
                             </a>
-                            <a href="{{ route('register') }}" class="flex-1 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                            <a href="{{ route('register') }}" class="flex-1 rounded-lg bg-[#E7EFE7] px-4 py-2.5 text-center text-sm font-semibold text-[#1F4D3A] hover:bg-[#d7e5d7]">
                                 Daftar Akun
                             </a>
                         </div>

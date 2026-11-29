@@ -99,6 +99,24 @@
                         >
                             Tim &amp; Akses
                         </flux:sidebar.item>
+
+                        <flux:sidebar.item
+                            icon="star"
+                            :href="route('tenant.reviews.index', $tenantContext)"
+                            :current="request()->routeIs('tenant.reviews.*')"
+                            wire:navigate
+                        >
+                            Ulasan
+                        </flux:sidebar.item>
+
+                        <flux:sidebar.item
+                            icon="banknotes"
+                            :href="route('tenant.finance.index', $tenantContext)"
+                            :current="request()->routeIs('tenant.finance.*')"
+                            wire:navigate
+                        >
+                            Keuangan &amp; Pencairan
+                        </flux:sidebar.item>
                     @else
                         <flux:sidebar.item
                             icon="home"
@@ -107,6 +125,15 @@
                             wire:navigate
                         >
                             Dashboard
+                        </flux:sidebar.item>
+
+                        <flux:sidebar.item
+                            icon="shopping-cart"
+                            :href="route('rental.cart.index')"
+                            :current="request()->routeIs('rental.cart.*')"
+                            wire:navigate
+                        >
+                            Keranjang Sewa
                         </flux:sidebar.item>
 
                         <flux:sidebar.item
