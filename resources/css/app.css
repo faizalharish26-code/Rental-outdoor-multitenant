@@ -9,41 +9,64 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Work Sans', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Outfit', 'Work Sans', ui-sans-serif, system-ui, sans-serif;
 
-    --color-zinc-50: #fafafa;
-    --color-zinc-100: #f5f5f5;
-    --color-zinc-200: #e5e5e5;
-    --color-zinc-300: #d4d4d4;
-    --color-zinc-400: #a3a3a3;
-    --color-zinc-500: #737373;
-    --color-zinc-600: #525252;
-    --color-zinc-700: #404040;
-    --color-zinc-800: #262626;
-    --color-zinc-900: #171717;
-    --color-zinc-950: #0a0a0a;
+    /* RentalOutdoor v3 Design Tokens */
+    --color-pine: #1f4d3a;
+    --color-pine-hover: #173b2c;
+    --color-clay: #b45309;
+    --color-sand: #f5f1e8;
+    --color-ink: #18231d;
+    --color-muted: #58665e;
+    --color-line: #dce3db;
+    --color-soft: #e7efe7;
+    --color-rose-soft: #fcedee;
+    --color-amber-soft: #fff1d9;
 
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
-    --color-accent-foreground: var(--color-white);
+    --color-zinc-50: #f9faf8;
+    --color-zinc-100: #f5f1e8;
+    --color-zinc-200: #dce3db;
+    --color-zinc-300: #c8d3c9;
+    --color-zinc-400: #87968c;
+    --color-zinc-500: #58665e;
+    --color-zinc-600: #435249;
+    --color-zinc-700: #2f3e35;
+    --color-zinc-800: #1f2d25;
+    --color-zinc-900: #18231d;
+    --color-zinc-950: #0f1713;
+
+    --color-accent: #1f4d3a;
+    --color-accent-content: #1f4d3a;
+    --color-accent-foreground: #ffffff;
 }
 
 @layer theme {
     .dark {
-        --color-accent: var(--color-white);
-        --color-accent-content: var(--color-white);
-        --color-accent-foreground: var(--color-neutral-800);
+        --color-accent: #e7efe7;
+        --color-accent-content: #e7efe7;
+        --color-accent-foreground: #1f4d3a;
     }
 }
 
 @layer base {
-
     *,
     ::after,
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
+        border-color: var(--color-line, currentColor);
+    }
+
+    body {
+        background-color: var(--color-sand);
+        color: var(--color-ink);
+    }
+
+    h1,
+    h2,
+    h3 {
+        font-family: var(--font-display);
     }
 }
 
@@ -52,7 +75,7 @@
 }
 
 [data-flux-label] {
-    @apply  !mb-0 !leading-tight;
+    @apply !mb-0 !leading-tight;
 }
 
 input:focus[data-flux-control],
@@ -60,7 +83,3 @@ textarea:focus[data-flux-control],
 select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
 }
-
-/* \[:where(&)\]:size-4 {
-    @apply size-4;
-} */
