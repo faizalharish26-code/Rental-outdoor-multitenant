@@ -69,13 +69,39 @@
                     </div>
                 </div>
 
-                {{-- Aksi Login / Booking Placeholder sesuai aturan F1 --}}
+                {{-- Aksi Sewa & Keranjang --}}
                 <div class="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    @if (session('cart_success'))
+                        <div class="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
+                            {{ session('cart_success') }}
+                        </div>
+                    @endif
+
                     @auth
-                        <p class="text-sm text-slate-700">Fitur pemesanan & pemilihan tanggal sewa akan aktif pada tahap berikutnya (F2/F3).</p>
-                        <button type="button" disabled class="mt-3 w-full cursor-not-allowed rounded-lg bg-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-600">
-                            Pilih Tanggal Sewa (Segera Hadir)
-                        </button>
+                        <p class="text-sm text-slate-700">
+                            Atur tanggal mulai dan durasi sewa langsung di halaman checkout atau kumpulkan dulu ke keranjang.
+                        </p>
+                        <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+                            <a
+                                href="{{ route('checkout', ['product' => $product->slug, 'tenant' => $tenant->slug]) }}"
+                                class="flex-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-emerald-700"
+                            >
+                                Sewa Sekarang
+                            </a>
+                            <form
+                                action="{{ route('cart.add', ['product' => $product->slug, 'tenant' => $tenant->slug]) }}"
+                                method="POST"
+                                class="flex-1"
+                            >
+                                @csrf
+                                <button
+                                    type="submit"
+                                    class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                                >
+                                    + Masukkan Keranjang
+                                </button>
+                            </form>
+                        </div>
                     @else
                         <p class="text-sm text-slate-700">Silakan masuk terlebih dahulu untuk mulai menyewa perlengkapan ini.</p>
                         <div class="mt-3 flex flex-col gap-2 sm:flex-row">

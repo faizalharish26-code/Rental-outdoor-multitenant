@@ -8,8 +8,13 @@ use App\Http\Controllers\CustomerOrderController;
 use App\Http\Controllers\CustomerPaymentController;
 use App\Http\Controllers\CustomerTenantController;
 use App\Http\Controllers\GlobalCatalogController;
+use App\Http\Controllers\DisputeController;
+use App\Http\Controllers\GlobalCatalogController;
+use App\Http\Controllers\RentalCartController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\TenantCategoryController;
 use App\Http\Controllers\TenantDashboardController;
+use App\Http\Controllers\TenantFinanceController;
 use App\Http\Controllers\TenantInventoryController;
 use App\Http\Controllers\TenantOrderController;
 use App\Http\Controllers\TenantProductController;
@@ -65,12 +70,29 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ]);
     })->name('dashboard');
 
+    // Keranjang Sewa (F-15)
+    Route::prefix('rental-cart')
+        ->name('rental.cart.')
+        ->group(function (): void {
+            Route::get('/', [RentalCartController::class, 'index'])->name('index');
+            Route::post('/add/{product}', [RentalCartController::class, 'add'])->name('add');
+            Route::delete('/items/{lineKey}', [RentalCartController::class, 'remove'])->name('remove');
+            Route::delete('/clear', [RentalCartController::class, 'clear'])->name('clear');
+        });
+
+    // Pesanan Pelanggan, Ulasan & Sengketa (F-23, F-24, F-25)
     Route::get('/my-orders', [CustomerOrderController::class, 'index'])->name('customer.orders.index');
+    Route::get('/my-orders/{order}', [CustomerOrderController::class, 'show'])->name('customer.orders.show');
+
+    Route::get('/my-orders/{order}/reviews/create', [ReviewController::class, 'create'])->name('customer.reviews.create');
+    Route::post('/my-orders/{order}/reviews', [ReviewController::class, 'store'])->name('customer.reviews.store');
+
+    Route::get('/my-orders/{order}/disputes/create', [DisputeController::class, 'create'])->name('customer.disputes.create');
+    Route::post('/my-orders/{order}/disputes', [DisputeController::class, 'storeCustomerDispute'])->name('customer.disputes.store');
 
     Route::get('/orders/{order}/payment', [CustomerPaymentController::class, 'show'])->name('payments.show');
     Route::post('/orders/{order}/payment/simulate', [CustomerPaymentController::class, 'simulate'])->name('payments.simulate');
 
-    // Route tenant: dashboard admin, produk, inventaris, order, dan kategori
     // Route Super Admin / Platform Admin
     Route::prefix('admin')
         ->name('admin.')
@@ -97,7 +119,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 ->name('audit-logs.index');
         });
 
-    // Route tenant: dashboard admin, produk, dan kategori
+    // Route tenant: dashboard admin, produk, inventaris, order, ulasan, denda, keuangan & kategori
     Route::prefix('tenant/{tenant:slug}')
         ->name('tenant.')
         ->scopeBindings()
@@ -113,6 +135,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             Route::post('/orders/{order}/status', [TenantOrderController::class, 'updateStatus'])
                 ->name('orders.status');
+
+            Route::post('/orders/{order}/return-damage', [DisputeController::class, 'recordReturnDamage'])
+                ->name('orders.return-damage');
+
+            Route::get('/reviews', [ReviewController::class, 'tenantIndex'])
+                ->name('reviews.index');
+
+            Route::get('/finance', [TenantFinanceController::class, 'index'])
+                ->name('finance.index');
+
+            Route::post('/finance/payouts', [TenantFinanceController::class, 'storePayout'])
+                ->name('finance.payouts.store');
 
             Route::get('/products', [TenantProductController::class, 'index'])
                 ->name('products.index');
