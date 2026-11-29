@@ -234,7 +234,7 @@
                         <div class="space-y-2.5">
                             @forelse ($selectedStore->products as $product)
                                 @php
-                                    $price = $product->price_per_day ?? $product->rental_price ?? $product->price ?? 0;
+                                    $price = $product->rental_price_per_day ?? $product->price_per_day ?? $product->rental_price ?? $product->price ?? 0;
                                 @endphp
                                 <div class="flex items-center justify-between p-3.5 rounded-xl border border-stone-200/80 bg-white">
                                     <div>
@@ -282,7 +282,7 @@
             <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
                 <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl">
                     <div class="flex items-center justify-between mb-4">
-                        <h3 class="font-display text-lg font-bold text-[#214635]">Cara Sewa Alat di NusaCamp</h3>
+                        <h3 class="font-display text-lg font-bold text-[#1F4D3A]">Cara Sewa Alat di RentalOutdoor</h3>
                         <button type="button" wire:click="toggleHowModal(false)" class="p-1.5 rounded-xl hover:bg-stone-100 text-slate-500 cursor-pointer">
                             <i data-lucide="x" class="w-5 h-5"></i>
                         </button>
