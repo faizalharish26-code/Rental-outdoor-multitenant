@@ -117,6 +117,35 @@
                         >
                             Pesanan Saya
                         </flux:sidebar.item>
+
+                        @if (auth()->user()?->isPlatformAdmin())
+                            <flux:sidebar.item
+                                icon="shield-check"
+                                :href="route('admin.dashboard')"
+                                :current="request()->routeIs('admin.dashboard')"
+                                wire:navigate
+                            >
+                                Ringkasan Platform
+                            </flux:sidebar.item>
+
+                            <flux:sidebar.item
+                                icon="building-office-2"
+                                :href="route('admin.tenants.index')"
+                                :current="request()->routeIs('admin.tenants.*')"
+                                wire:navigate
+                            >
+                                Daftar Tenant
+                            </flux:sidebar.item>
+
+                            <flux:sidebar.item
+                                icon="document-magnifying-glass"
+                                :href="route('admin.audit-logs.index')"
+                                :current="request()->routeIs('admin.audit-logs.*')"
+                                wire:navigate
+                            >
+                                Log Audit
+                            </flux:sidebar.item>
+                        @endif
                     @endif
                 </flux:sidebar.group>
             </flux:sidebar.nav>
