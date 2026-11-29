@@ -80,6 +80,7 @@ class SaveProductRequest extends FormRequest
                 'decimal:0,2',
             ],
             'is_available' => ['required', 'boolean'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 }

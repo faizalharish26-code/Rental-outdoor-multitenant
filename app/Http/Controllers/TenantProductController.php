@@ -18,7 +18,7 @@ class TenantProductController extends Controller
         );
 
         $products = $tenant->products()
-            ->with('category')
+            ->with(['category', 'images'])
             ->orderBy('name')
             ->paginate(20);
 
@@ -46,7 +46,17 @@ class TenantProductController extends Controller
         SaveProductRequest $request,
         Tenant $tenant
     ): RedirectResponse {
-        $tenant->products()->create($request->validated());
+        $data = $request->safe()->except(['image']);
+        $product = $tenant->products()->create($data);
+
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store("products/{$tenant->id}", 'public');
+
+            $product->images()->create([
+                'image_url' => $path,
+                'is_primary' => true,
+            ]);
+        }
 
         return to_route('tenant.products.index', $tenant)
             ->with('success', 'Produk berhasil ditambahkan.');
@@ -63,6 +73,8 @@ class TenantProductController extends Controller
             (int) $product->tenant_id === (int) $tenant->id,
             404
         );
+
+        $product->load('images');
 
         return view('tenant.products.form', [
             'tenant' => $tenant,
@@ -81,7 +93,18 @@ class TenantProductController extends Controller
             404
         );
 
-        $product->update($request->validated());
+        $data = $request->safe()->except(['image']);
+        $product->update($data);
+
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store("products/{$tenant->id}", 'public');
+
+            $product->images()->update(['is_primary' => false]);
+            $product->images()->create([
+                'image_url' => $path,
+                'is_primary' => true,
+            ]);
+        }
 
         return to_route('tenant.products.index', $tenant)
             ->with('success', 'Produk berhasil diperbarui.');

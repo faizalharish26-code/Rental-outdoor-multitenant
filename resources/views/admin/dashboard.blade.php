@@ -30,35 +30,35 @@
         </header>
 
         <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="rounded-xl border border-zinc-300 p-5 dark:border-zinc-700">
-                <p class="text-xs font-medium uppercase tracking-wide text-zinc-500">Total tenant</p>
-                <p class="mt-2 text-3xl font-bold">{{ $tenantCount }}</p>
-                <p class="mt-1 text-xs text-zinc-500">
+            <div class="rounded-xl border border-[#DCE3DB] bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
+                <p class="text-xs font-medium uppercase tracking-wide text-[#58665E]">Total tenant</p>
+                <p class="mt-2 text-3xl font-bold text-[#1F4D3A] dark:text-white">{{ $tenantCount }}</p>
+                <p class="mt-1 text-xs text-[#58665E]">
                     {{ $activeTenantCount }} aktif · {{ $inactiveTenantCount }} nonaktif/suspend
                 </p>
             </div>
 
-            <div class="rounded-xl border border-zinc-300 p-5 dark:border-zinc-700">
-                <p class="text-xs font-medium uppercase tracking-wide text-zinc-500">Total produk</p>
-                <p class="mt-2 text-3xl font-bold">{{ $productCount }}</p>
-                <p class="mt-1 text-xs text-zinc-500">Lintas seluruh tenant</p>
+            <div class="rounded-xl border border-[#DCE3DB] bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
+                <p class="text-xs font-medium uppercase tracking-wide text-[#58665E]">Total produk</p>
+                <p class="mt-2 text-3xl font-bold text-[#1F4D3A] dark:text-white">{{ $productCount }}</p>
+                <p class="mt-1 text-xs text-[#58665E]">Lintas seluruh tenant</p>
             </div>
 
-            <div class="rounded-xl border border-zinc-300 p-5 dark:border-zinc-700">
-                <p class="text-xs font-medium uppercase tracking-wide text-zinc-500">Total pesanan</p>
-                <p class="mt-2 text-3xl font-bold">{{ $orderCount }}</p>
-                <p class="mt-1 text-xs text-zinc-500">Seluruh transaksi platform</p>
+            <div class="rounded-xl border border-[#DCE3DB] bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
+                <p class="text-xs font-medium uppercase tracking-wide text-[#58665E]">Total pesanan</p>
+                <p class="mt-2 text-3xl font-bold text-[#1F4D3A] dark:text-white">{{ $orderCount }}</p>
+                <p class="mt-1 text-xs text-[#58665E]">Seluruh transaksi platform</p>
             </div>
 
-            <div class="rounded-xl border border-zinc-300 p-5 dark:border-zinc-700">
-                <p class="text-xs font-medium uppercase tracking-wide text-zinc-500">Pengguna terdaftar</p>
-                <p class="mt-2 text-3xl font-bold">{{ $userCount }}</p>
-                <p class="mt-1 text-xs text-zinc-500">Pelanggan &amp; staf toko</p>
+            <div class="rounded-xl border border-[#DCE3DB] bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
+                <p class="text-xs font-medium uppercase tracking-wide text-[#58665E]">Pengguna terdaftar</p>
+                <p class="mt-2 text-3xl font-bold text-[#1F4D3A] dark:text-white">{{ $userCount }}</p>
+                <p class="mt-1 text-xs text-[#58665E]">Pelanggan &amp; staf toko</p>
             </div>
         </section>
 
         <div class="grid gap-6 lg:grid-cols-2">
-            <section class="overflow-hidden rounded-xl border border-zinc-300 dark:border-zinc-700">
+            <section class="overflow-hidden rounded-xl border border-[#DCE3DB] bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
                 <div class="flex items-center justify-between border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
                     <h2 class="text-lg font-semibold">Tenant terbaru</h2>
                     <a href="{{ route('admin.tenants.index') }}" class="text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400">

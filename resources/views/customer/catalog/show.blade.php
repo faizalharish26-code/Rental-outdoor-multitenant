@@ -17,27 +17,48 @@
 
         <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
             {{-- Foto Produk --}}
-            <div class="aspect-square w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 flex items-center justify-center text-slate-400">
-                <span class="text-sm font-medium">Foto Utama Produk</span>
+            <div class="aspect-square w-full overflow-hidden rounded-2xl border border-[#DCE3DB] bg-[#E7EFE7]">
+                @if ($product->primaryImageUrl())
+                    <img
+                        src="{{ $product->primaryImageUrl() }}"
+                        alt="{{ $product->name }}"
+                        class="h-full w-full object-cover"
+                    >
+                @else
+                    <div class="relative flex h-full w-full flex-col justify-end p-6">
+                        <svg aria-hidden="true" viewBox="0 0 320 200" class="absolute inset-x-0 bottom-10 mx-auto h-52 w-full">
+                            <polygon points="25,190 150,35 295,190" fill="#79967C" />
+                            <polygon points="125,190 180,95 235,190" fill="#1F4D3A" />
+                        </svg>
+                        <span class="relative z-10 text-xs font-bold tracking-wider text-[#1F4D3A]">
+                            KOLEKSI CAMPING · {{ strtoupper($tenant->name) }}
+                        </span>
+                    </div>
+                @endif
             </div>
 
             {{-- Detail Informasi --}}
-            <div class="flex flex-col justify-between">
+            <div class="flex flex-col justify-between rounded-2xl border border-[#DCE3DB] bg-white p-6 shadow-sm">
                 <div>
                     @if($product->category)
-                        <span class="inline-flex items-center rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+                        <span class="inline-flex items-center rounded-full bg-[#E7EFE7] px-3 py-1 text-xs font-bold text-[#1F4D3A]">
                             {{ $product->category->name }}
                         </span>
                     @endif
 
-                    <h1 class="mt-3 text-2xl font-bold text-slate-900 sm:text-3xl">{{ $product->name }}</h1>
-                    <p class="mt-1 text-sm text-slate-500">Disewakan oleh <strong class="text-slate-700">{{ $tenant->name }}</strong></p>
+                    <h1 class="mt-3 text-2xl font-bold text-[#18231D] sm:text-3xl">{{ $product->name }}</h1>
+                    <p class="mt-1 text-sm text-[#58665E]">Disewakan oleh <strong class="text-[#18231D]">{{ $tenant->name }}</strong></p>
 
-                    <div class="mt-6 border-y border-slate-200 py-4">
-                        <p class="text-2xl font-bold text-emerald-700">
-                            Rp {{ number_format($product->daily_price ?? $product->price ?? 0, 0, ',', '.') }}
-                            <span class="text-sm font-normal text-slate-500">/ hari</span>
+                    <div class="mt-6 border-y border-[#DCE3DB] py-4">
+                        <p class="text-2xl font-bold text-[#1F4D3A]">
+                            Rp {{ number_format($product->rental_price_per_day ?? $product->daily_price ?? $product->price ?? 0, 0, ',', '.') }}
+                            <span class="text-sm font-normal text-[#58665E]">/ hari</span>
                         </p>
+                        @if (($product->deposit_fee ?? 0) > 0)
+                            <p class="mt-1 text-xs text-[#58665E]">
+                                Deposit jaminan: Rp {{ number_format($product->deposit_fee, 0, ',', '.') }}
+                            </p>
+                        @endif
                     </div>
 
                     <div class="mt-6">

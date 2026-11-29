@@ -1,9 +1,5 @@
 <?php
 
-use App\Http\Controllers\CustomerCatalogController;
-use App\Http\Controllers\CustomerPaymentController;
-use App\Http\Controllers\CustomerTenantController;
-use App\Http\Controllers\GlobalCatalogController;
 use App\Http\Controllers\AdminAuditLogController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminTenantController;
@@ -11,6 +7,7 @@ use App\Http\Controllers\CustomerCatalogController;
 use App\Http\Controllers\CustomerOrderController;
 use App\Http\Controllers\CustomerPaymentController;
 use App\Http\Controllers\CustomerTenantController;
+use App\Http\Controllers\GlobalCatalogController;
 use App\Http\Controllers\TenantCategoryController;
 use App\Http\Controllers\TenantDashboardController;
 use App\Http\Controllers\TenantInventoryController;

@@ -34,8 +34,9 @@
         @endif
 
         <form
-            class="grid gap-5 rounded-xl border border-zinc-200 p-5 dark:border-zinc-700"
+            class="grid gap-5 rounded-xl border border-[#DCE3DB] bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950"
             method="POST"
+            enctype="multipart/form-data"
             action="{{ $product->exists
                 ? route('tenant.products.update', [$tenant, $product])
                 : route('tenant.products.store', $tenant) }}"
@@ -116,6 +117,29 @@
                     class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-zinc-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-700 dark:border-zinc-600 dark:bg-zinc-900 dark:text-white"
                 >{{ old('description', $product->description) }}</textarea>
                 @error('description')
+                    <p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div>
+                <label for="image" class="font-medium">Foto produk (JPG/PNG/WEBP, maks 2 MB)</label>
+                @if ($product->exists && $product->primaryImageUrl())
+                    <div class="mt-2">
+                        <img
+                            src="{{ $product->primaryImageUrl() }}"
+                            alt="{{ $product->name }}"
+                            class="h-32 w-32 rounded-lg border border-[#DCE3DB] object-cover"
+                        >
+                    </div>
+                @endif
+                <input
+                    id="image"
+                    name="image"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    class="mt-2 block w-full rounded-lg border border-zinc-300 bg-[#F5F1E8] px-3 py-2 text-sm text-[#18231D] file:mr-3 file:rounded-md file:border-0 file:bg-[#1F4D3A] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-[#173b2c]"
+                >
+                @error('image')
                     <p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p>
                 @enderror
             </div>

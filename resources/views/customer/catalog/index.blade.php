@@ -14,9 +14,19 @@
         </nav>
 
         {{-- Header Tenant --}}
-        <div class="mb-8 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h1 class="text-2xl font-bold text-slate-900">{{ $tenant->name }}</h1>
-            <p class="mt-1 text-sm text-slate-600">{{ $tenant->address ?? $tenant->city ?? '' }}</p>
+        <div class="mb-8 overflow-hidden rounded-2xl border border-[#DCE3DB] bg-white shadow-sm">
+            @if ($tenant->bannerUrl())
+                <img src="{{ $tenant->bannerUrl() }}" alt="Banner {{ $tenant->name }}" class="h-44 w-full object-cover">
+            @endif
+            <div class="flex items-center gap-4 p-6">
+                @if ($tenant->logoUrl())
+                    <img src="{{ $tenant->logoUrl() }}" alt="Logo {{ $tenant->name }}" class="h-14 w-14 rounded-xl border border-[#DCE3DB] object-cover">
+                @endif
+                <div>
+                    <h1 class="text-2xl font-bold text-[#18231D]">{{ $tenant->name }}</h1>
+                    <p class="mt-1 text-sm text-[#58665E]">{{ $tenant->address ?? $tenant->city ?? '' }}</p>
+                </div>
+            </div>
         </div>
 
         {{-- Search & Filter Kategori --}}
@@ -64,11 +74,25 @@
         @else
             <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach($products as $product)
-                    <article class="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
-                        {{-- Placeholder / Foto Produk --}}
-                        <div class="aspect-square w-full bg-slate-100 flex items-center justify-center text-slate-400">
-                            <span class="text-xs font-medium">Foto Produk</span>
-                        </div>
+                    <article class="flex flex-col overflow-hidden rounded-xl border border-[#DCE3DB] bg-white shadow-sm transition hover:shadow-md">
+                        {{-- Foto Produk --}}
+                        @if ($product->primaryImageUrl())
+                            <img
+                                src="{{ $product->primaryImageUrl() }}"
+                                alt="{{ $product->name }}"
+                                class="aspect-square w-full object-cover"
+                            >
+                        @else
+                            <div class="relative flex aspect-square w-full flex-col justify-end overflow-hidden bg-[#E7EFE7] p-4">
+                                <svg aria-hidden="true" viewBox="0 0 240 140" class="absolute inset-x-0 bottom-6 mx-auto h-32 w-full">
+                                    <polygon points="20,130 110,25 220,130" fill="#79967C" />
+                                    <polygon points="95,130 135,62 175,130" fill="#1F4D3A" />
+                                </svg>
+                                <span class="relative z-10 text-[10px] font-bold tracking-wider text-[#1F4D3A]">
+                                    KOLEKSI CAMPING
+                                </span>
+                            </div>
+                        @endif
 
                         <div class="flex flex-1 flex-col justify-between p-4">
                             <div>

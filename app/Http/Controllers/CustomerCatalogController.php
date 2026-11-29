@@ -29,7 +29,7 @@ class CustomerCatalogController extends Controller
 
         // Mulai query langsung dari relasi $tenant->products()
         $products = $tenant->products()
-            ->with(['category']) // Tambahkan 'images' jika Wisnu sudah menyediakan relasinya
+            ->with(['category', 'images'])
             ->where('is_available', true) // Hanya produk yang tampil di katalog
             ->when($categoryId, fn ($query) => $query->where('category_id', $categoryId))
             ->when($search, function ($query, string $search) {
@@ -60,7 +60,7 @@ class CustomerCatalogController extends Controller
         abort_if((int) $product->tenant_id !== (int) $tenant->id, 404);
         abort_if(! $product->is_available, 404);
 
-        $product->load(['category']);
+        $product->load(['category', 'images']);
 
         return view('customer.catalog.show', [
             'tenant' => $tenant,

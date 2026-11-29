@@ -18,29 +18,29 @@
             aria-label="Ringkasan toko"
             class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
         >
-            <article class="rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
-                <h2 class="text-sm font-medium text-zinc-600 dark:text-zinc-300">
+            <article class="rounded-xl border border-[#DCE3DB] bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
+                <h2 class="text-sm font-medium text-[#58665E] dark:text-zinc-300">
                     Produk katalog
                 </h2>
-                <p class="mt-2 text-3xl font-bold">{{ $productCount }}</p>
+                <p class="mt-2 text-3xl font-bold text-[#1F4D3A] dark:text-white">{{ $productCount }}</p>
             </article>
 
-            <article class="rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
-                <h2 class="text-sm font-medium text-zinc-600 dark:text-zinc-300">
+            <article class="rounded-xl border border-[#DCE3DB] bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
+                <h2 class="text-sm font-medium text-[#58665E] dark:text-zinc-300">
                     Produk ditampilkan
                 </h2>
-                <p class="mt-2 text-3xl font-bold">{{ $availableProductCount }}</p>
+                <p class="mt-2 text-3xl font-bold text-[#1F4D3A] dark:text-white">{{ $availableProductCount }}</p>
             </article>
 
-            <article class="rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
-                <h2 class="text-sm font-medium text-zinc-600 dark:text-zinc-300">
+            <article class="rounded-xl border border-[#DCE3DB] bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
+                <h2 class="text-sm font-medium text-[#58665E] dark:text-zinc-300">
                     Kategori
                 </h2>
-                <p class="mt-2 text-3xl font-bold">{{ $categoryCount }}</p>
+                <p class="mt-2 text-3xl font-bold text-[#1F4D3A] dark:text-white">{{ $categoryCount }}</p>
             </article>
 
-            <article class="rounded-xl border border-amber-300 bg-amber-50 p-5 dark:border-amber-800 dark:bg-amber-950">
-                <h2 class="text-sm font-medium text-amber-900 dark:text-amber-200">
+            <article class="rounded-xl border border-[#F5D099] bg-[#FFF1D9] p-5 shadow-sm dark:border-amber-800 dark:bg-amber-950">
+                <h2 class="text-sm font-medium text-[#B45309] dark:text-amber-200">
                     Pesanan menunggu
                 </h2>
                 <p class="mt-2 text-3xl font-bold text-amber-950 dark:text-amber-100">

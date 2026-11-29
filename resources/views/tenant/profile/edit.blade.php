@@ -32,8 +32,9 @@
 
         <form
             method="POST"
+            enctype="multipart/form-data"
             action="{{ route('tenant.profile.update', $tenant) }}"
-            class="space-y-6 rounded-xl border border-zinc-300 p-5 sm:p-6 dark:border-zinc-700"
+            class="space-y-6 rounded-xl border border-[#DCE3DB] bg-white p-5 shadow-sm sm:p-6 dark:border-zinc-700 dark:bg-zinc-950"
         >
             @csrf
             @method('PUT')
@@ -112,16 +113,60 @@
                 </div>
             </div>
 
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="logo" class="block text-sm font-medium">Logo toko (JPG/PNG/WEBP, maks 2 MB)</label>
+                    @if ($tenant->logoUrl())
+                        <img
+                            src="{{ $tenant->logoUrl() }}"
+                            alt="Logo {{ $tenant->name }}"
+                            class="mt-2 h-16 w-16 rounded-lg border border-[#DCE3DB] object-cover"
+                        >
+                    @endif
+                    <input
+                        id="logo"
+                        name="logo"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        class="mt-2 block w-full rounded-lg border border-[#C8D3C9] bg-[#F5F1E8] px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-[#1F4D3A] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+                    >
+                    @error('logo')
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="banner" class="block text-sm font-medium">Banner toko (JPG/PNG/WEBP, maks 2 MB)</label>
+                    @if ($tenant->bannerUrl())
+                        <img
+                            src="{{ $tenant->bannerUrl() }}"
+                            alt="Banner {{ $tenant->name }}"
+                            class="mt-2 h-16 w-full rounded-lg border border-[#DCE3DB] object-cover"
+                        >
+                    @endif
+                    <input
+                        id="banner"
+                        name="banner"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        class="mt-2 block w-full rounded-lg border border-[#C8D3C9] bg-[#F5F1E8] px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-[#1F4D3A] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+                    >
+                    @error('banner')
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
+
             <div class="flex items-center justify-end gap-3">
                 <a
                     href="{{ route('tenant.dashboard', $tenant) }}"
-                    class="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                    class="rounded-lg bg-[#E7EFE7] px-4 py-2 text-sm font-semibold text-[#1F4D3A] hover:bg-[#d7e5d7]"
                 >
                     Kembali
                 </a>
                 <button
                     type="submit"
-                    class="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+                    class="rounded-lg bg-[#1F4D3A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#173b2c]"
                 >
                     Simpan perubahan
                 </button>

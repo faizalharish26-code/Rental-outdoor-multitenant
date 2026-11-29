@@ -29,12 +29,22 @@ class TenantProfileController extends Controller
             'close' => $validated['closing_hours'] ?? null,
         ], fn (?string $value): bool => $value !== null && $value !== '');
 
-        $tenant->update([
+        $attributes = [
             'name' => $validated['name'],
             'description' => $validated['description'] ?? null,
             'address' => $validated['address'],
             'operational_hours' => $operationalHours !== [] ? $operationalHours : null,
-        ]);
+        ];
+
+        if ($request->hasFile('logo')) {
+            $attributes['logo'] = $request->file('logo')->store("tenants/{$tenant->id}", 'public');
+        }
+
+        if ($request->hasFile('banner')) {
+            $attributes['banner'] = $request->file('banner')->store("tenants/{$tenant->id}", 'public');
+        }
+
+        $tenant->update($attributes);
 
         return to_route('tenant.profile.edit', $tenant)
             ->with('success', 'Profil toko berhasil diperbarui.');

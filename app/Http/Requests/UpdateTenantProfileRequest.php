@@ -28,6 +28,8 @@ class UpdateTenantProfileRequest extends FormRequest
             'address' => ['required', 'string', 'max:1000'],
             'opening_hours' => ['nullable', 'string', 'max:100'],
             'closing_hours' => ['nullable', 'string', 'max:100'],
+            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'banner' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 }
