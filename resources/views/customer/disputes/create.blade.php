@@ -1,17 +1,17 @@
 <x-customer :title="'Laporkan Kendala — ' . $order->order_number">
-    <main class="mx-auto max-w-3xl space-y-6 p-4 sm:p-8">
-        <a href="{{ route('customer.orders.show', $order) }}" class="inline-flex items-center text-sm font-semibold text-[#1F4D3A] hover:underline">
-            &larr; Kembali ke Detail Pesanan
+    <div class="mx-auto max-w-3xl space-y-6 px-5 py-12 sm:px-8">
+        <a href="{{ route('customer.orders.show', $order) }}" class="inline-flex items-center text-xs font-medium text-[#66625A] hover:text-[#1C1B18]">
+            &larr; Kembali ke detail pesanan
         </a>
 
-        <header>
-            <p class="text-xs font-bold uppercase tracking-wider text-[#B45309]">{{ $order->tenant->name ?? '-' }}</p>
-            <h1 class="mt-1 text-3xl font-bold tracking-tight text-[#18231D]">Laporkan Kendala / Sengketa</h1>
-            <p class="mt-1 text-sm text-[#58665E]">Pesanan {{ $order->order_number }} — jelaskan kendala agar dapat ditindaklanjuti toko.</p>
+        <header class="border-b border-[#E4DDD2] pb-5">
+            <p class="text-xs font-medium text-[#9A4A28]">{{ $order->tenant->name ?? '-' }}</p>
+            <h1 class="mt-1 font-serif text-3xl font-normal tracking-[-0.02em] text-[#1C1B18]">Laporkan kendala / sengketa</h1>
+            <p class="mt-1 text-sm text-[#66625A]">Pesanan {{ $order->order_number }} — jelaskan kendala agar dapat ditindaklanjuti toko.</p>
         </header>
 
         @if ($errors->any())
-            <div role="alert" class="rounded-xl border border-red-200 bg-[#FCEDEE] p-4 text-sm text-[#A32D35]">
+            <div role="alert" class="rounded-[4px] border border-[#9A4A28]/40 bg-[#FDF6EE] p-4 text-sm text-[#9A4A28]">
                 <ul class="list-disc space-y-1 pl-5">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -20,12 +20,12 @@
             </div>
         @endif
 
-        <form action="{{ route('customer.disputes.store', $order) }}" method="POST" class="space-y-5 rounded-2xl border border-[#DCE3DB] bg-white p-6 shadow-sm">
+        <form action="{{ route('customer.disputes.store', $order) }}" method="POST" class="space-y-5 rounded-[4px] border border-[#E4DDD2] bg-white p-6">
             @csrf
 
             <div>
-                <label for="order_item_id" class="block text-sm font-semibold text-[#18231D]">Item Terkait (Opsional)</label>
-                <select name="order_item_id" id="order_item_id" class="mt-1 block w-full rounded-lg border border-[#C8D3C9] bg-[#F5F1E8] px-3 py-2.5 text-sm text-[#18231D] focus:border-[#1F4D3A] focus:bg-white focus:outline-none">
+                <label for="order_item_id" class="block text-xs font-medium text-[#66625A]">Item terkait (opsional)</label>
+                <select name="order_item_id" id="order_item_id" class="mt-1.5 block w-full rounded-[4px] border border-[#D4CBBD] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#1C1B18] focus:border-[#2B3E2F] focus:bg-white focus:outline-none">
                     <option value="">-- Seluruh Pesanan / Umum --</option>
                     @foreach ($order->items as $item)
                         <option value="{{ $item->id }}" @selected(old('order_item_id') === (string) $item->id)>
@@ -36,23 +36,23 @@
             </div>
 
             <div>
-                <label for="reason" class="block text-sm font-semibold text-[#18231D]">Alasan / Ringkasan Kendala</label>
-                <input type="text" name="reason" id="reason" value="{{ old('reason') }}" required placeholder="Contoh: Ritsleting tenda macet saat diterima" class="mt-1 block w-full rounded-lg border border-[#C8D3C9] bg-[#F5F1E8] px-3 py-2.5 text-sm text-[#18231D] focus:border-[#1F4D3A] focus:bg-white focus:outline-none">
+                <label for="reason" class="block text-xs font-medium text-[#66625A]">Ringkasan kendala</label>
+                <input type="text" name="reason" id="reason" value="{{ old('reason') }}" required placeholder="Contoh: Ritsleting tenda macet saat diterima" class="mt-1.5 block w-full rounded-[4px] border border-[#D4CBBD] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#1C1B18] focus:border-[#2B3E2F] focus:bg-white focus:outline-none">
             </div>
 
             <div>
-                <label for="description" class="block text-sm font-semibold text-[#18231D]">Detail Kronologi</label>
-                <textarea name="description" id="description" rows="4" class="mt-1 block w-full rounded-lg border border-[#C8D3C9] bg-[#F5F1E8] px-3 py-2.5 text-sm text-[#18231D] focus:border-[#1F4D3A] focus:bg-white focus:outline-none">{{ old('description') }}</textarea>
+                <label for="description" class="block text-xs font-medium text-[#66625A]">Detail kronologi</label>
+                <textarea name="description" id="description" rows="4" class="mt-1.5 block w-full rounded-[4px] border border-[#D4CBBD] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#1C1B18] focus:border-[#2B3E2F] focus:bg-white focus:outline-none">{{ old('description') }}</textarea>
             </div>
 
-            <div class="flex justify-end gap-3">
-                <a href="{{ route('customer.orders.show', $order) }}" class="rounded-lg bg-[#E7EFE7] px-4 py-2.5 text-sm font-semibold text-[#1F4D3A] hover:bg-[#d7e5d7]">
+            <div class="flex justify-end gap-3 pt-2">
+                <a href="{{ route('customer.orders.show', $order) }}" class="rounded-[4px] border border-[#D4CBBD] px-4 py-2 text-sm text-[#66625A] hover:border-[#1C1B18] hover:text-[#1C1B18]">
                     Batal
                 </a>
-                <button type="submit" class="rounded-lg bg-[#1F4D3A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#173b2c]">
-                    Kirim Laporan Sengketa
+                <button type="submit" class="cursor-pointer rounded-[4px] bg-[#2B3E2F] px-5 py-2 text-sm font-medium text-white hover:bg-[#1F2E22]">
+                    Kirim laporan sengketa
                 </button>
             </div>
         </form>
-    </main>
+    </div>
 </x-customer>

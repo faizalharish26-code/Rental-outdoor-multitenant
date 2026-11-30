@@ -56,6 +56,12 @@ class Product extends Model
         return $this->hasMany(InventoryUnit::class);
     }
 
+    /** @return HasMany<Review, $this> */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
     /** @return HasMany<ProductImage, $this> */
     public function images(): HasMany
     {
@@ -82,5 +88,45 @@ class Product extends Model
         }
 
         return $this->primaryImage?->publicUrl();
+    }
+
+    public function displayImageUrl(): string
+    {
+        $uploaded = $this->primaryImageUrl();
+        if ($uploaded !== null) {
+            return $uploaded;
+        }
+
+        $haystack = strtolower(trim(($this->name ?? '').' '.($this->category?->name ?? '')));
+
+        if (str_contains($haystack, 'tenda') || str_contains($haystack, 'tent') || str_contains($haystack, 'dome')) {
+            $tents = [
+                'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=80',
+                'https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=900&q=80',
+                'https://images.unsplash.com/photo-1537905569824-f89f14cceb68?auto=format&fit=crop&w=900&q=80',
+            ];
+
+            return $tents[((int) $this->id) % count($tents)];
+        }
+
+        if (str_contains($haystack, 'carrier') || str_contains($haystack, 'tas') || str_contains($haystack, 'pack')) {
+            return 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80';
+        }
+
+        if (str_contains($haystack, 'sleeping') || str_contains($haystack, 'tidur') || str_contains($haystack, 'matras')) {
+            return 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=900&q=80';
+        }
+
+        if (str_contains($haystack, 'kompor') || str_contains($haystack, 'masak') || str_contains($haystack, 'cook')) {
+            return 'https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7?auto=format&fit=crop&w=900&q=80';
+        }
+
+        $fallbacks = [
+            'https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1517824806704-9040b037703b?auto=format&fit=crop&w=900&q=80',
+            'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80',
+        ];
+
+        return $fallbacks[((int) $this->id) % count($fallbacks)];
     }
 }

@@ -32,6 +32,117 @@ class CheckoutForm extends Component
      */
     public array $items = [];
 
+    public function mount(): void
+    {
+        $defaultStart = now()->addDay()->setTime(9, 0);
+        $defaultEnd = $defaultStart->copy()->addDay();
+
+        $queryTenant = request()->query('tenant');
+        $queryProduct = request()->query('product');
+
+        if (is_string($queryTenant) && $queryTenant !== '') {
+            $tenant = Tenant::query()
+                ->where('status', 'active')
+                ->where(function ($query) use ($queryTenant): void {
+                    $query->where('slug', $queryTenant);
+                    if (ctype_digit($queryTenant)) {
+                        $query->orWhere('id', (int) $queryTenant);
+                    }
+                })
+                ->first();
+
+            if ($tenant) {
+                $this->tenant_id = $tenant->id;
+                $this->start_date = $defaultStart->format('Y-m-d\\TH:i');
+                $this->end_date = $defaultEnd->format('Y-m-d\\TH:i');
+
+                if (is_string($queryProduct) && $queryProduct !== '') {
+                    $product = Product::query()
+                        ->where('tenant_id', $tenant->id)
+                        ->where('is_available', true)
+                        ->where(function ($query) use ($queryProduct): void {
+                            $query->where('slug', $queryProduct);
+                            if (ctype_digit($queryProduct)) {
+                                $query->orWhere('id', (int) $queryProduct);
+                            }
+                        })
+                        ->first();
+
+                    if ($product && $this->readyStockForProduct($product->id) > 0) {
+                        $this->items = [
+                            [
+                                'product_id' => $product->id,
+                                'quantity' => 1,
+                            ],
+                        ];
+                    }
+                }
+
+                return;
+            }
+        }
+
+        $cart = session('rental_cart', ['tenant_id' => null, 'items' => []]);
+
+        if (! empty($cart['tenant_id']) && ! empty($cart['items']) && is_array($cart['items'])) {
+            $tenant = Tenant::query()
+                ->where('status', 'active')
+                ->find((int) $cart['tenant_id']);
+
+            if ($tenant) {
+                $this->tenant_id = $tenant->id;
+
+                $aggregated = collect($cart['items'])
+                    ->filter(fn ($row): bool => is_array($row) && ! empty($row['product_id']))
+                    ->groupBy(fn (array $row): int => (int) $row['product_id'])
+                    ->map(fn ($rows): array => [
+                        'product_id' => (int) $rows->first()['product_id'],
+                        'quantity' => max(1, (int) $rows->sum(fn ($r): int => (int) ($r['quantity'] ?? 1))),
+                    ])
+                    ->values()
+                    ->all();
+
+                $validProducts = Product::query()
+                    ->where('tenant_id', $tenant->id)
+                    ->where('is_available', true)
+                    ->whereIn('id', collect($aggregated)->pluck('product_id'))
+                    ->withCount([
+                        'inventoryUnits as ready_units_count' => fn ($query) => $query->where('status', 'available'),
+                    ])
+                    ->get()
+                    ->keyBy('id');
+
+                $clampedItems = [];
+                foreach ($aggregated as $item) {
+                    $prod = $validProducts->get((int) $item['product_id']);
+                    if (! $prod || (int) $prod->ready_units_count < 1) {
+                        continue;
+                    }
+
+                    $clampedItems[] = [
+                        'product_id' => (int) $prod->id,
+                        'quantity' => min((int) $item['quantity'], (int) $prod->ready_units_count),
+                    ];
+                }
+
+                $this->items = $clampedItems;
+
+                $firstCartItem = reset($cart['items']);
+                $cartDays = max(1, (int) ($firstCartItem['days'] ?? 1));
+                $parsedStart = ! empty($firstCartItem['start_date'])
+                    ? Carbon::parse((string) $firstCartItem['start_date'])->setTime(9, 0)
+                    : $defaultStart;
+
+                if ($parsedStart->lt(now())) {
+                    $parsedStart = now()->addHour()->startOfHour();
+                }
+
+                $this->start_date = $parsedStart->format('Y-m-d\\TH:i');
+                $this->end_date = $parsedStart->copy()->addDays($cartDays)->format('Y-m-d\\TH:i');
+            }
+        }
+    }
+
     protected function rules(): array
     {
         return [
@@ -73,12 +184,29 @@ class CheckoutForm extends Component
             return;
         }
 
+        $readyUnits = $this->readyStockForProduct($product->id);
+
+        if ($readyUnits < 1) {
+            $this->addError('items', "Stok {$product->name} sedang penuh / tidak tersedia.");
+
+            return;
+        }
+
         $existingIndex = collect($this->items)
             ->search(fn (array $item): bool => (int) $item['product_id'] === $product->id);
 
         if ($existingIndex !== false) {
-            $this->items[$existingIndex]['quantity'] =
-                (int) $this->items[$existingIndex]['quantity'] + 1;
+            $currentQty = (int) $this->items[$existingIndex]['quantity'];
+
+            if ($currentQty >= $readyUnits) {
+                $this->items[$existingIndex]['quantity'] = $readyUnits;
+                $this->addError('items', "Maksimal stok tersedia untuk {$product->name} hanya {$readyUnits} unit.");
+
+                return;
+            }
+
+            $this->items[$existingIndex]['quantity'] = $currentQty + 1;
+            $this->resetErrorBag('items');
 
             return;
         }
@@ -87,6 +215,7 @@ class CheckoutForm extends Component
             'product_id' => $product->id,
             'quantity' => 1,
         ];
+        $this->resetErrorBag('items');
     }
 
     public function removeProduct(int $productId): void
@@ -95,6 +224,106 @@ class CheckoutForm extends Component
             $this->items,
             fn (array $item): bool => (int) $item['product_id'] !== $productId
         ));
+        $this->resetErrorBag('items');
+    }
+
+    public function incrementItem(int $index): void
+    {
+        if (! isset($this->items[$index])) {
+            return;
+        }
+
+        $productId = (int) ($this->items[$index]['product_id'] ?? 0);
+        $readyUnits = $this->readyStockForProduct($productId);
+        $currentQty = max(1, (int) ($this->items[$index]['quantity'] ?? 1));
+
+        if ($readyUnits < 1) {
+            $this->removeProduct($productId);
+            $this->addError('items', 'Stok perlengkapan ini sedang tidak tersedia.');
+
+            return;
+        }
+
+        if ($currentQty >= $readyUnits) {
+            $this->items[$index]['quantity'] = $readyUnits;
+            $this->addError('items', "Maksimal stok tersedia untuk alat ini hanya {$readyUnits} unit.");
+
+            return;
+        }
+
+        $this->items[$index]['quantity'] = $currentQty + 1;
+        $this->resetErrorBag('items');
+    }
+
+    public function decrementItem(int $index): void
+    {
+        if (! isset($this->items[$index])) {
+            return;
+        }
+
+        $next = (int) $this->items[$index]['quantity'] - 1;
+        $this->resetErrorBag('items');
+
+        if ($next <= 0) {
+            $this->removeProduct((int) $this->items[$index]['product_id']);
+
+            return;
+        }
+
+        $this->items[$index]['quantity'] = $next;
+    }
+
+    public function updatedItems(mixed $value, ?string $key = null): void
+    {
+        if ($key === null || ! str_ends_with($key, '.quantity')) {
+            return;
+        }
+
+        $parts = explode('.', $key);
+        $index = isset($parts[0]) && ctype_digit($parts[0]) ? (int) $parts[0] : null;
+
+        if ($index === null || ! isset($this->items[$index])) {
+            return;
+        }
+
+        $productId = (int) ($this->items[$index]['product_id'] ?? 0);
+        $readyUnits = $this->readyStockForProduct($productId);
+        $requested = (int) $value;
+
+        if ($readyUnits < 1) {
+            $this->removeProduct($productId);
+            $this->addError('items', 'Stok perlengkapan ini sedang tidak tersedia.');
+
+            return;
+        }
+
+        if ($requested < 1) {
+            $this->items[$index]['quantity'] = 1;
+
+            return;
+        }
+
+        if ($requested > $readyUnits) {
+            $this->items[$index]['quantity'] = $readyUnits;
+            $this->addError('items', "Maksimal stok tersedia untuk alat ini hanya {$readyUnits} unit.");
+
+            return;
+        }
+
+        $this->resetErrorBag('items');
+    }
+
+    private function readyStockForProduct(int $productId): int
+    {
+        if (! $this->tenant_id || $productId <= 0) {
+            return 0;
+        }
+
+        return InventoryUnit::query()
+            ->where('tenant_id', $this->tenant_id)
+            ->where('product_id', $productId)
+            ->where('status', 'available')
+            ->count();
     }
 
     public function submitOrder(): void
@@ -228,6 +457,8 @@ class CheckoutForm extends Component
             return $order;
         });
 
+        session()->forget('rental_cart');
+
         session()->flash(
             'message',
             "Pesanan {$order->order_number} berhasil dibuat. Unit sudah ditahan untuk pesanan ini."
@@ -239,41 +470,68 @@ class CheckoutForm extends Component
 
     public function render(): View
     {
+        $selectedTenant = null;
         $products = collect();
         $selectedProducts = collect();
+        $rentalDays = 1;
+        $estimatedTotal = 0.0;
+
+        if ($this->start_date && $this->end_date) {
+            try {
+                $parsedStart = Carbon::parse($this->start_date);
+                $parsedEnd = Carbon::parse($this->end_date);
+                if ($parsedEnd->gt($parsedStart)) {
+                    $rentalDays = max(1, (int) ceil($parsedStart->diffInMinutes($parsedEnd) / 1440));
+                }
+            } catch (\Throwable) {
+                $rentalDays = 1;
+            }
+        }
 
         if ($this->tenant_id) {
-            $products = Product::query()
-                ->where('tenant_id', $this->tenant_id)
-                ->where('is_available', true)
-                ->withCount([
-                    'inventoryUnits as ready_units_count' => fn ($query) => $query
-                        ->where('status', 'available'),
-                ])
-                ->orderBy('name')
-                ->get();
+            $selectedTenant = Tenant::query()
+                ->where('status', 'active')
+                ->find($this->tenant_id);
 
-            $selectedIds = collect($this->items)
-                ->filter(fn ($item): bool => is_array($item) && isset($item['product_id']))
-                ->pluck('product_id')
-                ->filter(fn ($id): bool => is_numeric($id))
-                ->unique()
-                ->values();
+            if ($selectedTenant) {
+                $products = Product::query()
+                    ->where('tenant_id', $selectedTenant->id)
+                    ->where('is_available', true)
+                    ->withCount([
+                        'inventoryUnits as ready_units_count' => fn ($query) => $query
+                            ->where('status', 'available'),
+                    ])
+                    ->orderBy('name')
+                    ->get();
 
-            $selectedProducts = Product::query()
-                ->where('tenant_id', $this->tenant_id)
-                ->whereIn('id', $selectedIds)
-                ->get()
-                ->keyBy('id');
+                $selectedIds = collect($this->items)
+                    ->filter(fn ($item): bool => is_array($item) && isset($item['product_id']))
+                    ->pluck('product_id')
+                    ->filter(fn ($id): bool => is_numeric($id))
+                    ->unique()
+                    ->values();
+
+                $selectedProducts = $products
+                    ->whereIn('id', $selectedIds)
+                    ->keyBy('id');
+
+                foreach ($this->items as $item) {
+                    $prod = $selectedProducts->get((int) ($item['product_id'] ?? 0));
+                    if ($prod) {
+                        $qty = max(1, (int) ($item['quantity'] ?? 1));
+                        $estimatedTotal += (float) $prod->rental_price_per_day * $qty * $rentalDays;
+                    }
+                }
+            }
         }
 
         return view('livewire.checkout-form', [
-            'tenants' => Tenant::query()
-                ->where('status', 'active')
-                ->orderBy('name')
-                ->get(),
+            'selectedTenant' => $selectedTenant,
             'products' => $products,
             'selectedProducts' => $selectedProducts,
+            'rentalDays' => $rentalDays,
+            'estimatedTotal' => $estimatedTotal,
+            'estimatedDeposit' => round($estimatedTotal * 0.5, 2),
         ]);
     }
 }

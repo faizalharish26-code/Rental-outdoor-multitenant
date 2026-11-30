@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\CheckoutForm;
 use App\Models\Category;
 use App\Models\Dispute;
+use App\Models\InventoryUnit;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -13,6 +15,7 @@ use App\Models\TenantPayout;
 use App\Models\TenantStaff;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class CustomerRentalFlowsTest extends TestCase
@@ -49,35 +52,111 @@ class CustomerRentalFlowsTest extends TestCase
             ->assertDontSee('Tenda Toko Tutup');
     }
 
-    public function test_customer_can_use_rental_cart_with_real_daily_price(): void
+    public function test_customer_can_use_rental_cart_in_place_and_checkout_without_reselecting_store(): void
     {
         $customer = User::factory()->create();
-        $tenant = Tenant::factory()->create(['status' => 'active']);
+        $tenant = Tenant::factory()->create(['name' => 'Basecamp Merapi', 'status' => 'active']);
         $category = Category::factory()->create(['tenant_id' => $tenant->id]);
-        $product = Product::factory()->create([
+        $productA = Product::factory()->create([
             'tenant_id' => $tenant->id,
             'category_id' => $category->id,
             'name' => 'Carrier 60L',
             'rental_price_per_day' => 45000,
             'is_available' => true,
         ]);
+        $productB = Product::factory()->create([
+            'tenant_id' => $tenant->id,
+            'category_id' => $category->id,
+            'name' => 'Tenda Dome 4P',
+            'rental_price_per_day' => 65000,
+            'is_available' => true,
+        ]);
+
+        foreach ([$productA, $productB] as $prod) {
+            for ($i = 1; $i <= 2; $i++) {
+                InventoryUnit::create([
+                    'tenant_id' => $tenant->id,
+                    'product_id' => $prod->id,
+                    'unit_code' => 'UNIT-'.$prod->id.'-0'.$i,
+                    'condition' => 'good',
+                    'status' => 'available',
+                ]);
+            }
+        }
 
         $start = now()->addDay()->toDateString();
         $end = now()->addDays(2)->toDateString();
 
+        // 1. Tambah alat pertama langsung dari halaman katalog toko -> tetap di halaman katalog toko (tidak terlempar ke keranjang)
+        $catalogUrl = route('customer.catalog.index', $tenant);
         $this->actingAs($customer)
-            ->post(route('rental.cart.add', $product), [
+            ->from($catalogUrl)
+            ->post(route('rental.cart.add', $productA), [
                 'quantity' => 1,
                 'start_date' => $start,
                 'end_date' => $end,
             ])
-            ->assertRedirect(route('rental.cart.index'));
+            ->assertRedirect($catalogUrl);
+
+        // 2. Tambah alat kedua berturut-turut di toko yang sama -> tetap di halaman katalog toko
+        $this->actingAs($customer)
+            ->from($catalogUrl)
+            ->post(route('rental.cart.add', $productB), [
+                'quantity' => 1,
+            ])
+            ->assertRedirect($catalogUrl);
+
+        // 3. Cek keranjang sewa & ubah jumlah unit inline (serta pastikan tidak bisa melebihi stok 2 unit)
+        $lineKeyA = $productA->id.'_'.$start.'_'.$end;
+        $this->actingAs($customer)
+            ->patch(route('rental.cart.update', $lineKeyA), ['quantity' => 29])
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->assertSame(2, session("rental_cart.items.{$lineKeyA}.quantity"));
+
+        // Mencoba tambah lagi dari katalog ketika stok 2 unit sudah penuh di keranjang -> ditolak tetap 2 unit
+        $this->actingAs($customer)
+            ->from($catalogUrl)
+            ->post(route('rental.cart.add', $productA), ['quantity' => 1])
+            ->assertRedirect($catalogUrl)
+            ->assertSessionHas('error');
+
+        $this->assertSame(2, session("rental_cart.items.{$lineKeyA}.quantity"));
 
         $this->actingAs($customer)
             ->get(route('rental.cart.index'))
             ->assertOk()
+            ->assertSee('Basecamp Merapi')
             ->assertSee('Carrier 60L')
-            ->assertSee('90.000');
+            ->assertSee('Tenda Dome 4P')
+            ->assertSee('180.000');
+
+        // 4. Buka halaman Checkout -> otomatis terkunci ke Basecamp Merapi & daftar alat terisi tanpa dropdown pilih toko
+        $this->actingAs($customer)
+            ->get(route('checkout'))
+            ->assertOk()
+            ->assertSee('Basecamp Merapi')
+            ->assertSee('Carrier 60L')
+            ->assertSee('Tenda Dome 4P')
+            ->assertDontSee('Pilih toko');
+
+        // Pastikan tombol + maupun input manual di CheckoutForm juga tidak bisa melebihi stok 2 unit
+        Livewire::actingAs($customer)
+            ->test(CheckoutForm::class)
+            ->assertSet('tenant_id', $tenant->id)
+            ->call('incrementItem', 0)
+            ->assertSet('items.0.quantity', 2)
+            ->assertHasErrors(['items'])
+            ->set('items.0.quantity', 29)
+            ->assertSet('items.0.quantity', 2)
+            ->assertHasErrors(['items'])
+            ->set('items.0.quantity', 2)
+            ->call('submitOrder')
+            ->assertHasNoErrors()
+            ->assertRedirect();
+
+        $this->assertNull(session('rental_cart'));
     }
 
     public function test_customer_order_detail_review_dispute_and_tenant_finance_work_end_to_end(): void

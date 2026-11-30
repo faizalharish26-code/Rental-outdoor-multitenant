@@ -4,7 +4,7 @@
         @include('partials.head')
     </head>
 
-    <body class="min-h-screen bg-[#F5F1E8] text-[#18231D] antialiased dark:bg-zinc-900 dark:text-zinc-100">
+    <body class="min-h-screen bg-[#FAF8F4] font-sans text-[#1C1B18] antialiased dark:bg-zinc-900 dark:text-zinc-100">
         @php
             $routeTenant = request()->route('tenant');
             $tenantContext = $routeTenant instanceof \App\Models\Tenant
@@ -13,27 +13,30 @@
 
             $brandHref = $tenantContext
                 ? route('tenant.dashboard', $tenantContext)
-                : route('dashboard');
+                : (auth()->user()?->isPlatformAdmin() ? route('admin.dashboard') : route('home'));
+
+            $user = auth()->user();
+            $managedTenant = $user
+                ? $user->tenantStaff()->where('is_active', true)->with('tenant')->first()?->tenant
+                : null;
         @endphp
 
         <flux:sidebar
             sticky
             collapsible="mobile"
-            class="border-e border-[#DCE3DB] bg-white dark:border-zinc-700 dark:bg-zinc-950"
+            class="border-e border-[#E4DDD2] bg-white dark:border-zinc-700 dark:bg-zinc-950"
         >
-            <flux:sidebar.header>
-                <x-app-logo
-                    :sidebar="true"
-                    :href="$brandHref"
-                    wire:navigate
-                />
+            <flux:sidebar.header class="h-[70px] border-b border-[#E4DDD2] px-4">
+                <a href="{{ $brandHref }}" class="font-serif text-xl font-medium tracking-[-0.02em] text-[#1C1B18] dark:text-white" wire:navigate>
+                    RentalOutdoor
+                </a>
 
                 <flux:sidebar.collapse class="lg:hidden" />
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
                 <flux:sidebar.group
-                    :heading="$tenantContext ? $tenantContext->name : __('Platform')"
+                    :heading="$tenantContext ? $tenantContext->name : (auth()->user()?->isPlatformAdmin() ? 'Super Admin' : 'Akun')"
                     class="grid"
                 >
                     @if ($tenantContext)
@@ -184,10 +187,20 @@
                             Kembali ke Beranda
                         </flux:sidebar.item>
 
+                        @if ($managedTenant)
+                            <flux:sidebar.item
+                                icon="building-storefront"
+                                :href="route('tenant.dashboard', $managedTenant)"
+                                wire:navigate
+                            >
+                                Admin Toko · {{ $managedTenant->name }}
+                            </flux:sidebar.item>
+                        @endif
+
                         <flux:sidebar.item
                             icon="cog"
                             :href="route('profile.edit')"
-                            :current="request()->routeIs('profile.edit', 'user-password.edit', 'appearance.edit')"
+                            :current="request()->routeIs('profile.edit', 'security.edit', 'appearance.edit')"
                             wire:navigate
                         >
                             Pengaturan Akun
@@ -198,40 +211,63 @@
 
             <flux:spacer />
 
-            @auth
-                <x-desktop-user-menu
-                    class="hidden lg:block"
-                    :name="auth()->user()->name"
-                />
-            @else
-                <a
-                    href="{{ route('login') }}"
-                    class="hidden rounded-lg bg-[#E7EFE7] px-3 py-2 text-center text-sm font-semibold text-[#1F4D3A] hover:bg-[#d7e5d7] lg:block"
-                >
-                    Masuk
-                </a>
-            @endauth
+            @if ($tenantContext)
+                <div class="rounded-[4px] border border-[#E4DDD2] bg-[#FAF8F4] p-3 text-xs text-[#66625A]">
+                    <p class="font-medium text-[#1C1B18]">Katalog Publik</p>
+                    <a
+                        href="{{ route('customer.catalog.index', $tenantContext) }}"
+                        class="mt-1 inline-flex items-center font-medium text-[#2B3E2F] hover:underline"
+                    >
+                        Lihat katalog toko &rarr;
+                    </a>
+                </div>
+            @endif
         </flux:sidebar>
 
-        <flux:header class="lg:hidden">
+        <flux:header sticky class="h-[70px] border-b border-[#E4DDD2] bg-[#FAF8F4]/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
             <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
+
+            <div class="flex items-center gap-3">
+                @if ($tenantContext)
+                    <span class="hidden rounded-[4px] border border-[#E4DDD2] bg-white px-3 py-1 text-xs font-medium text-[#2B3E2F] sm:inline-flex">
+                        Admin Toko &middot; {{ $tenantContext->name }}
+                    </span>
+                @elseif (request()->routeIs('admin.*'))
+                    <span class="hidden rounded-[4px] border border-[#9A4A28]/30 bg-[#FDF6EE] px-3 py-1 text-xs font-medium text-[#9A4A28] sm:inline-flex">
+                        Super Admin Platform
+                    </span>
+                @else
+                    <span class="hidden rounded-[4px] border border-[#E4DDD2] bg-white px-3 py-1 text-xs font-medium text-[#66625A] sm:inline-flex">
+                        Pengaturan Akun
+                    </span>
+                @endif
+            </div>
 
             <flux:spacer />
 
+            <nav class="mr-4 hidden items-center gap-6 text-sm text-[#66625A] md:flex">
+                <a href="{{ route('home') }}" class="transition-colors hover:text-[#1C1B18]">Beranda</a>
+                <a href="{{ route('stores.index') }}" class="transition-colors hover:text-[#1C1B18]">Toko Rental</a>
+                <a href="{{ route('customer.catalog.all') }}" class="transition-colors hover:text-[#1C1B18]">Katalog Alat</a>
+            </nav>
+
             @auth
-                <flux:dropdown position="top" align="end">
+                <flux:dropdown position="bottom" align="end">
                     <flux:profile
+                        :name="auth()->user()->name"
                         :initials="auth()->user()->initials()"
+                        :avatar="auth()->user()->avatarUrl()"
                         icon-trailing="chevron-down"
                     />
 
-                    <flux:menu>
+                    <flux:menu class="w-64">
                         <flux:menu.radio.group>
                             <div class="p-0 text-sm font-normal">
                                 <div class="flex items-center gap-2 px-1 py-1.5 text-start text-sm">
                                     <flux:avatar
                                         :name="auth()->user()->name"
                                         :initials="auth()->user()->initials()"
+                                        :src="auth()->user()->avatarUrl()"
                                     />
 
                                     <div class="grid flex-1 text-start text-sm leading-tight">
@@ -245,6 +281,27 @@
                                     </div>
                                 </div>
                             </div>
+                        </flux:menu.radio.group>
+
+                        <flux:menu.separator />
+
+                        <flux:menu.radio.group>
+                            <flux:menu.item :href="route('home')" icon="home">
+                                Beranda Utama
+                            </flux:menu.item>
+                            <flux:menu.item :href="route('customer.orders.index')" icon="clipboard-document-list">
+                                Pesanan Saya
+                            </flux:menu.item>
+                            @if ($managedTenant)
+                                <flux:menu.item :href="route('tenant.dashboard', $managedTenant)" icon="building-storefront" wire:navigate>
+                                    Admin Toko · {{ $managedTenant->name }}
+                                </flux:menu.item>
+                            @endif
+                            @if (auth()->user()->isPlatformAdmin())
+                                <flux:menu.item :href="route('admin.dashboard')" icon="shield-check" wire:navigate>
+                                    Panel Super Admin
+                                </flux:menu.item>
+                            @endif
                         </flux:menu.radio.group>
 
                         <flux:menu.separator />

@@ -2,6 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Models\InventoryUnit;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Review;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -32,7 +36,7 @@ class DemoCatalogSeeder extends Seeder
             );
 
             // 2. Akun khusus Pelanggan Biasa (tidak memiliki toko)
-            User::firstOrCreate(
+            $customer = User::firstOrCreate(
                 ['email' => 'pelanggan@example.com'],
                 [
                     'name' => 'Pelanggan Demo',
@@ -132,7 +136,7 @@ class DemoCatalogSeeder extends Seeder
 
                 foreach ($products as $product) {
                     // Sertakan produk terhapus agar slug lama tidak dibuat ulang.
-                    $tenant->products()->withTrashed()->firstOrCreate(
+                    $seededProduct = $tenant->products()->withTrashed()->firstOrCreate(
                         ['slug' => $product['slug']],
                         [
                             'category_id' => $product['category_id'],
@@ -142,6 +146,62 @@ class DemoCatalogSeeder extends Seeder
                             'replacement_cost' => $product['replacement_cost'],
                             'deposit_fee' => $product['deposit_fee'],
                             'is_available' => $product['is_available'],
+                        ]
+                    );
+
+                    for ($unitIndex = 1; $unitIndex <= 3; $unitIndex++) {
+                        InventoryUnit::firstOrCreate(
+                            [
+                                'tenant_id' => $tenant->id,
+                                'unit_code' => sprintf('UNIT-%d-%02d', $seededProduct->id, $unitIndex),
+                            ],
+                            [
+                                'product_id' => $seededProduct->id,
+                                'condition' => 'good',
+                                'status' => 'available',
+                            ]
+                        );
+                    }
+
+                    // Buat 1 contoh riwayat sewa selesai + ulasan nyata per produk demo
+                    $demoOrderNumber = sprintf('ORD-DEMO-%d-%d', $tenant->id, $seededProduct->id);
+                    $demoOrder = Order::firstOrCreate(
+                        ['order_number' => $demoOrderNumber],
+                        [
+                            'user_id' => $customer->id,
+                            'tenant_id' => $tenant->id,
+                            'total_amount' => (float) $seededProduct->rental_price_per_day * 2,
+                            'deposit_amount' => (float) $seededProduct->rental_price_per_day,
+                            'payment_status' => 'paid',
+                            'status' => 'completed',
+                            'start_date' => now()->subDays(7),
+                            'end_date' => now()->subDays(5),
+                        ]
+                    );
+
+                    $demoOrderItem = OrderItem::firstOrCreate(
+                        [
+                            'order_id' => $demoOrder->id,
+                            'product_id' => $seededProduct->id,
+                        ],
+                        [
+                            'quantity' => 1,
+                            'price_per_day' => $seededProduct->rental_price_per_day,
+                            'subtotal' => (float) $seededProduct->rental_price_per_day * 2,
+                        ]
+                    );
+
+                    Review::firstOrCreate(
+                        [
+                            'order_id' => $demoOrder->id,
+                            'order_item_id' => $demoOrderItem->id,
+                        ],
+                        [
+                            'tenant_id' => $tenant->id,
+                            'user_id' => $customer->id,
+                            'product_id' => $seededProduct->id,
+                            'rating' => $seededProduct->id % 2 === 0 ? 5 : 4,
+                            'comment' => 'Kondisi alat bersih, lengkap, dan siap pakai saat diambil di toko.',
                         ]
                     );
                 }

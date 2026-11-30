@@ -70,6 +70,12 @@ class Tenant extends Model
         return $this->hasMany(InventoryUnit::class);
     }
 
+    /** @return HasMany<Review, $this> */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
     public function logoUrl(): ?string
     {
         if (! filled($this->logo)) {
@@ -94,5 +100,23 @@ class Tenant extends Model
         }
 
         return Storage::disk('public')->url($this->banner);
+    }
+
+    public function displayBannerUrl(): string
+    {
+        $uploaded = $this->bannerUrl();
+        if ($uploaded !== null) {
+            return $uploaded;
+        }
+
+        $landscapes = [
+            'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
+            'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=1200&q=80',
+            'https://images.unsplash.com/photo-1519904981063-b0cf448d479e?auto=format&fit=crop&w=1200&q=80',
+            'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=1200&q=80',
+            'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80',
+        ];
+
+        return $landscapes[((int) $this->id) % count($landscapes)];
     }
 }

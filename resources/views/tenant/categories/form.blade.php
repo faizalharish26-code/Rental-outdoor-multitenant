@@ -4,7 +4,7 @@
             <p class="text-sm font-semibold text-amber-800 dark:text-amber-300">
                 {{ $tenant->name }}
             </p>
-            <h1 class="mt-1 text-3xl font-bold tracking-tight">
+            <h1 class="font-serif mt-1 text-3xl font-bold tracking-tight">
                 {{ $category->exists ? 'Edit kategori' : 'Tambah kategori' }}
             </h1>
             <p class="mt-2 text-zinc-600 dark:text-zinc-300">
@@ -15,7 +15,7 @@
         @if ($errors->any())
             <div
                 role="alert"
-                class="rounded-lg border border-red-300 bg-red-50 p-4 text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100"
+                class="rounded-[4px] border border-red-300 bg-red-50 p-4 text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100"
             >
                 Ada data yang perlu diperbaiki. Periksa pesan pada kolom form.
             </div>
@@ -26,7 +26,7 @@
             action="{{ $category->exists
                 ? route('tenant.categories.update', [$tenant, $category])
                 : route('tenant.categories.store', $tenant) }}"
-            class="space-y-6 rounded-xl border border-zinc-300 p-5 sm:p-6 dark:border-zinc-700"
+            class="space-y-6 rounded-[4px] border border-zinc-300 p-5 sm:p-6 dark:border-zinc-700"
         >
             @csrf
 
@@ -50,7 +50,7 @@
                         aria-invalid="true"
                         aria-describedby="name-error"
                     @enderror
-                    class="mt-2 block min-h-11 w-full rounded-lg border border-zinc-400 bg-white p-3 text-zinc-900 focus:border-green-700 focus:ring-2 focus:ring-green-700 dark:border-zinc-600 dark:bg-zinc-900 dark:text-white"
+                    class="mt-2 block min-h-11 w-full rounded-[4px] border border-zinc-400 bg-white p-3 text-zinc-900 focus:border-green-700 focus:ring-2 focus:ring-green-700 dark:border-zinc-600 dark:bg-zinc-900 dark:text-white"
                 >
 
                 @error('name')
@@ -76,7 +76,7 @@
                     autocapitalize="none"
                     aria-describedby="slug-help{{ $errors->has('slug') ? ' slug-error' : '' }}"
                     @error('slug') aria-invalid="true" @enderror
-                    class="mt-2 block min-h-11 w-full rounded-lg border border-zinc-400 bg-white p-3 text-zinc-900 focus:border-green-700 focus:ring-2 focus:ring-green-700 dark:border-zinc-600 dark:bg-zinc-900 dark:text-white"
+                    class="mt-2 block min-h-11 w-full rounded-[4px] border border-zinc-400 bg-white p-3 text-zinc-900 focus:border-green-700 focus:ring-2 focus:ring-green-700 dark:border-zinc-600 dark:bg-zinc-900 dark:text-white"
                 >
 
                 <p id="slug-help" class="mt-2 text-sm text-zinc-600 dark:text-zinc-300">
@@ -94,14 +94,14 @@
             <div class="flex flex-wrap gap-3">
                 <button
                     type="submit"
-                    class="inline-flex min-h-11 items-center rounded-lg bg-[#1F4D3A] px-5 py-2 font-semibold text-white hover:bg-[#173b2c]"
+                    class="inline-flex min-h-11 items-center rounded-[4px] bg-[#2B3E2F] px-5 py-2 font-semibold text-white hover:bg-[#1F2E22]"
                 >
                     {{ $category->exists ? 'Simpan perubahan' : 'Simpan kategori' }}
                 </button>
 
                 <a
                     href="{{ route('tenant.categories.index', $tenant) }}"
-                    class="inline-flex min-h-11 items-center rounded-lg border border-zinc-300 px-5 py-2 font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                    class="inline-flex min-h-11 items-center rounded-[4px] border border-zinc-300 px-5 py-2 font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
                 >
                     Batal
                 </a>

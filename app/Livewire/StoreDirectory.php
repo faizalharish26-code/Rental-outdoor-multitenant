@@ -82,7 +82,8 @@ class StoreDirectory extends Component
 
         $query = Tenant::query()
             ->where('status', 'active')
-            ->withCount('products')
+            ->withCount(['products', 'reviews'])
+            ->withAvg('reviews', 'rating')
             ->with([
                 'products' => fn ($q) => $q->latest()->limit(3),
             ]);

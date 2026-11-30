@@ -5,7 +5,7 @@
                 <p class="text-sm font-semibold text-amber-800 dark:text-amber-300">
                     Super Admin Platform
                 </p>
-                <h1 class="mt-1 text-3xl font-bold tracking-tight">
+                <h1 class="font-serif mt-1 text-3xl font-bold tracking-tight">
                     Daftar tenant
                 </h1>
                 <p class="mt-2 text-zinc-600 dark:text-zinc-300">
@@ -15,7 +15,7 @@
 
             <a
                 href="{{ route('admin.tenants.create') }}"
-                class="rounded-lg bg-[#1F4D3A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1F4D3A]"
+                class="rounded-[4px] bg-[#2B3E2F] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2B3E2F]"
             >
                 + Daftarkan tenant
             </a>
@@ -27,11 +27,11 @@
                 name="q"
                 value="{{ $search }}"
                 placeholder="Cari nama, slug, atau alamat tenant..."
-                class="min-w-[240px] flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                class="min-w-[240px] flex-1 rounded-[4px] border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
             >
             <select
                 name="status"
-                class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                class="rounded-[4px] border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
             >
                 <option value="">Semua status</option>
                 <option value="pending" @selected($status === 'pending')>Pending</option>
@@ -41,13 +41,13 @@
             </select>
             <button
                 type="submit"
-                class="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                class="rounded-[4px] border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
             >
                 Filter
             </button>
         </form>
 
-        <section class="overflow-hidden rounded-xl border border-zinc-300 dark:border-zinc-700">
+        <section class="overflow-hidden rounded-[4px] border border-zinc-300 dark:border-zinc-700">
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-zinc-200 text-sm dark:divide-zinc-800">
                     <thead class="bg-zinc-50 text-left dark:bg-zinc-900/50">
@@ -78,7 +78,7 @@
                                 <td class="px-5 py-3.5 text-right">
                                     <a
                                         href="{{ route('admin.tenants.show', $tenant) }}"
-                                        class="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                                        class="rounded-[4px] border border-zinc-300 px-3 py-1.5 text-xs font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
                                     >
                                         Detail
                                     </a>

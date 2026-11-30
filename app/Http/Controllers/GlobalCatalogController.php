@@ -16,6 +16,11 @@ class GlobalCatalogController extends Controller
 
         $query = Product::query()
             ->with(['tenant', 'category', 'images'])
+            ->withCount([
+                'inventoryUnits as ready_units_count' => fn ($q) => $q->where('status', 'available'),
+                'reviews',
+            ])
+            ->withAvg('reviews', 'rating')
             ->where('is_available', true)
             ->whereHas('tenant', fn ($q) => $q->where('status', 'active'))
             ->latest();

@@ -1,48 +1,48 @@
 <x-layouts::app title="Persetujuan Pencairan Dana">
     <main class="mx-auto max-w-6xl space-y-6 p-4 sm:p-8">
         <header>
-            <p class="text-xs font-bold uppercase tracking-wider text-[#B45309]">Super Admin Platform</p>
-            <h1 class="mt-1 text-3xl font-bold tracking-tight text-[#18231D]">Persetujuan Pencairan Dana</h1>
-            <p class="mt-1 text-sm text-[#58665E]">Tinjau dan proses pengajuan penarikan dana dari seluruh toko mitra.</p>
+            <p class="text-xs font-bold uppercase tracking-wider text-[#9A4A28]">Super Admin Platform</p>
+            <h1 class="font-serif mt-1 text-3xl font-bold tracking-tight text-[#1C1B18]">Persetujuan Pencairan Dana</h1>
+            <p class="mt-1 text-sm text-[#66625A]">Tinjau dan proses pengajuan penarikan dana dari seluruh toko mitra.</p>
         </header>
 
         @if (session('success'))
-            <div role="status" class="rounded-xl border border-emerald-200 bg-[#E7EFE7] p-4 text-sm font-medium text-[#1F4D3A]">
+            <div role="status" class="rounded-[4px] border border-emerald-200 bg-[#F1ECE3] p-4 text-sm font-medium text-[#2B3E2F]">
                 {{ session('success') }}
             </div>
         @endif
 
         <section class="grid gap-4 sm:grid-cols-3">
-            <div class="rounded-2xl border border-[#DCE3DB] bg-white p-5 shadow-sm">
-                <p class="text-xs font-semibold uppercase text-[#58665E]">Antrean Menunggu</p>
-                <p class="mt-2 text-2xl font-bold text-[#B45309]">{{ $pendingCount }} pengajuan</p>
+            <div class="rounded-[4px] border border-[#E4DDD2] bg-white p-5 shadow-sm">
+                <p class="text-xs font-semibold uppercase text-[#66625A]">Antrean Menunggu</p>
+                <p class="mt-2 text-2xl font-bold text-[#9A4A28]">{{ $pendingCount }} pengajuan</p>
             </div>
-            <div class="rounded-2xl border border-[#DCE3DB] bg-white p-5 shadow-sm">
-                <p class="text-xs font-semibold uppercase text-[#58665E]">Nominal Menunggu</p>
-                <p class="mt-2 text-2xl font-bold text-[#18231D]">Rp {{ number_format($pendingAmount, 0, ',', '.') }}</p>
+            <div class="rounded-[4px] border border-[#E4DDD2] bg-white p-5 shadow-sm">
+                <p class="text-xs font-semibold uppercase text-[#66625A]">Nominal Menunggu</p>
+                <p class="mt-2 text-2xl font-bold text-[#1C1B18]">Rp {{ number_format($pendingAmount, 0, ',', '.') }}</p>
             </div>
-            <div class="rounded-2xl border border-[#DCE3DB] bg-[#E7EFE7] p-5 shadow-sm">
-                <p class="text-xs font-semibold uppercase text-[#1F4D3A]">Total Sudah Dicairkan</p>
-                <p class="mt-2 text-2xl font-bold text-[#1F4D3A]">Rp {{ number_format($completedAmount, 0, ',', '.') }}</p>
+            <div class="rounded-[4px] border border-[#E4DDD2] bg-[#F1ECE3] p-5 shadow-sm">
+                <p class="text-xs font-semibold uppercase text-[#2B3E2F]">Total Sudah Dicairkan</p>
+                <p class="mt-2 text-2xl font-bold text-[#2B3E2F]">Rp {{ number_format($completedAmount, 0, ',', '.') }}</p>
             </div>
         </section>
 
         <form method="GET" action="{{ route('admin.payouts.index') }}" class="flex flex-wrap gap-3">
-            <select name="status" class="rounded-lg border border-[#C8D3C9] bg-white px-3 py-2 text-sm text-[#18231D]">
+            <select name="status" class="rounded-[4px] border border-[#D4CBBD] bg-white px-3 py-2 text-sm text-[#1C1B18]">
                 <option value="">Semua status</option>
                 <option value="pending" @selected($status === 'pending')>Pending</option>
                 <option value="completed" @selected($status === 'completed')>Completed</option>
                 <option value="rejected" @selected($status === 'rejected')>Rejected</option>
             </select>
-            <button type="submit" class="rounded-lg bg-[#1F4D3A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#173b2c]">
+            <button type="submit" class="rounded-[4px] bg-[#2B3E2F] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1F2E22]">
                 Filter
             </button>
         </form>
 
-        <section class="overflow-hidden rounded-2xl border border-[#DCE3DB] bg-white shadow-sm">
+        <section class="overflow-hidden rounded-[4px] border border-[#E4DDD2] bg-white shadow-sm">
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-[#DCE3DB] text-sm">
-                    <thead class="bg-[#E7EFE7] text-left text-[#1F4D3A]">
+                <table class="min-w-full divide-y divide-[#E4DDD2] text-sm">
+                    <thead class="bg-[#F1ECE3] text-left text-[#2B3E2F]">
                         <tr>
                             <th class="px-5 py-3 font-semibold">Referensi</th>
                             <th class="px-5 py-3 font-semibold">Toko</th>
@@ -52,18 +52,18 @@
                             <th class="px-5 py-3 text-right font-semibold">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-[#DCE3DB]">
+                    <tbody class="divide-y divide-[#E4DDD2]">
                         @forelse ($payouts as $payout)
                             <tr>
                                 <td class="px-5 py-3.5 font-mono text-xs font-semibold">{{ $payout->reference_code }}</td>
-                                <td class="px-5 py-3.5 font-semibold text-[#18231D]">{{ $payout->tenant->name ?? '-' }}</td>
-                                <td class="px-5 py-3.5 font-semibold text-[#1F4D3A]">Rp {{ number_format((float) $payout->amount, 0, ',', '.') }}</td>
+                                <td class="px-5 py-3.5 font-semibold text-[#1C1B18]">{{ $payout->tenant->name ?? '-' }}</td>
+                                <td class="px-5 py-3.5 font-semibold text-[#2B3E2F]">Rp {{ number_format((float) $payout->amount, 0, ',', '.') }}</td>
                                 <td class="px-5 py-3.5">
-                                    <span class="rounded-full px-2.5 py-0.5 text-xs font-bold capitalize {{ $payout->status === 'completed' ? 'bg-[#E7EFE7] text-[#1F4D3A]' : ($payout->status === 'rejected' ? 'bg-[#FCEDEE] text-[#A32D35]' : 'bg-[#FFF1D9] text-[#B45309]') }}">
+                                    <span class="rounded-full px-2.5 py-0.5 text-xs font-bold capitalize {{ $payout->status === 'completed' ? 'bg-[#F1ECE3] text-[#2B3E2F]' : ($payout->status === 'rejected' ? 'bg-[#FDF6EE] text-[#9A4A28]' : 'bg-[#FDF6EE] text-[#9A4A28]') }}">
                                         {{ $payout->status }}
                                     </span>
                                 </td>
-                                <td class="px-5 py-3.5 text-xs text-[#58665E]">{{ $payout->created_at?->format('d M Y H:i') }}</td>
+                                <td class="px-5 py-3.5 text-xs text-[#66625A]">{{ $payout->created_at?->format('d M Y H:i') }}</td>
                                 <td class="px-5 py-3.5 text-right">
                                     @if ($payout->status === 'pending')
                                         <div class="inline-flex gap-2">
@@ -71,7 +71,7 @@
                                                 @csrf
                                                 @method('PATCH')
                                                 <input type="hidden" name="status" value="completed">
-                                                <button type="submit" class="rounded-lg bg-[#1F4D3A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#173b2c]">
+                                                <button type="submit" class="rounded-[4px] bg-[#2B3E2F] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1F2E22]">
                                                     Setujui
                                                 </button>
                                             </form>
@@ -79,13 +79,13 @@
                                                 @csrf
                                                 @method('PATCH')
                                                 <input type="hidden" name="status" value="rejected">
-                                                <button type="submit" class="rounded-lg border border-red-200 bg-[#FCEDEE] px-3 py-1.5 text-xs font-semibold text-[#A32D35] hover:bg-red-100">
+                                                <button type="submit" class="rounded-[4px] border border-red-200 bg-[#FDF6EE] px-3 py-1.5 text-xs font-semibold text-[#9A4A28] hover:bg-red-100">
                                                     Tolak
                                                 </button>
                                             </form>
                                         </div>
                                     @else
-                                        <span class="text-xs text-[#58665E]">
+                                        <span class="text-xs text-[#66625A]">
                                             {{ $payout->paid_at ? 'Dibayar ' . $payout->paid_at->format('d M Y') : 'Selesai diproses' }}
                                         </span>
                                     @endif
@@ -93,7 +93,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-5 py-10 text-center text-[#58665E]">
+                                <td colspan="6" class="px-5 py-10 text-center text-[#66625A]">
                                     Belum ada pengajuan pencairan dana.
                                 </td>
                             </tr>

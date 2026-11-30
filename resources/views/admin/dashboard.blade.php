@@ -5,7 +5,7 @@
                 <p class="text-sm font-semibold text-amber-800 dark:text-amber-300">
                     Super Admin Platform
                 </p>
-                <h1 class="mt-1 text-3xl font-bold tracking-tight">
+                <h1 class="font-serif mt-1 text-3xl font-bold tracking-tight">
                     Ringkasan &amp; monitoring lintas tenant
                 </h1>
                 <p class="mt-2 text-zinc-600 dark:text-zinc-300">
@@ -16,13 +16,13 @@
             <div class="flex flex-wrap gap-2">
                 <a
                     href="{{ route('admin.tenants.create') }}"
-                    class="rounded-lg bg-[#1F4D3A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1F4D3A]"
+                    class="rounded-[4px] bg-[#2B3E2F] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2B3E2F]"
                 >
                     + Daftarkan tenant
                 </a>
                 <a
                     href="{{ route('admin.audit-logs.index') }}"
-                    class="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                    class="rounded-[4px] border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
                 >
                     Lihat log audit
                 </a>
@@ -30,35 +30,35 @@
         </header>
 
         <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="rounded-xl border border-[#DCE3DB] bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
-                <p class="text-xs font-medium uppercase tracking-wide text-[#58665E]">Total tenant</p>
-                <p class="mt-2 text-3xl font-bold text-[#1F4D3A] dark:text-white">{{ $tenantCount }}</p>
-                <p class="mt-1 text-xs text-[#58665E]">
+            <div class="rounded-[4px] border border-[#E4DDD2] bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
+                <p class="text-xs font-medium uppercase tracking-wide text-[#66625A]">Total tenant</p>
+                <p class="mt-2 text-3xl font-bold text-[#2B3E2F] dark:text-white">{{ $tenantCount }}</p>
+                <p class="mt-1 text-xs text-[#66625A]">
                     {{ $activeTenantCount }} aktif · {{ $inactiveTenantCount }} nonaktif/suspend
                 </p>
             </div>
 
-            <div class="rounded-xl border border-[#DCE3DB] bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
-                <p class="text-xs font-medium uppercase tracking-wide text-[#58665E]">Total produk</p>
-                <p class="mt-2 text-3xl font-bold text-[#1F4D3A] dark:text-white">{{ $productCount }}</p>
-                <p class="mt-1 text-xs text-[#58665E]">Lintas seluruh tenant</p>
+            <div class="rounded-[4px] border border-[#E4DDD2] bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
+                <p class="text-xs font-medium uppercase tracking-wide text-[#66625A]">Total produk</p>
+                <p class="mt-2 text-3xl font-bold text-[#2B3E2F] dark:text-white">{{ $productCount }}</p>
+                <p class="mt-1 text-xs text-[#66625A]">Lintas seluruh tenant</p>
             </div>
 
-            <div class="rounded-xl border border-[#DCE3DB] bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
-                <p class="text-xs font-medium uppercase tracking-wide text-[#58665E]">Total pesanan</p>
-                <p class="mt-2 text-3xl font-bold text-[#1F4D3A] dark:text-white">{{ $orderCount }}</p>
-                <p class="mt-1 text-xs text-[#58665E]">Seluruh transaksi platform</p>
+            <div class="rounded-[4px] border border-[#E4DDD2] bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
+                <p class="text-xs font-medium uppercase tracking-wide text-[#66625A]">Total pesanan</p>
+                <p class="mt-2 text-3xl font-bold text-[#2B3E2F] dark:text-white">{{ $orderCount }}</p>
+                <p class="mt-1 text-xs text-[#66625A]">Seluruh transaksi platform</p>
             </div>
 
-            <div class="rounded-xl border border-[#DCE3DB] bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
-                <p class="text-xs font-medium uppercase tracking-wide text-[#58665E]">Pengguna terdaftar</p>
-                <p class="mt-2 text-3xl font-bold text-[#1F4D3A] dark:text-white">{{ $userCount }}</p>
-                <p class="mt-1 text-xs text-[#58665E]">Pelanggan &amp; staf toko</p>
+            <div class="rounded-[4px] border border-[#E4DDD2] bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
+                <p class="text-xs font-medium uppercase tracking-wide text-[#66625A]">Pengguna terdaftar</p>
+                <p class="mt-2 text-3xl font-bold text-[#2B3E2F] dark:text-white">{{ $userCount }}</p>
+                <p class="mt-1 text-xs text-[#66625A]">Pelanggan &amp; staf toko</p>
             </div>
         </section>
 
         <div class="grid gap-6 lg:grid-cols-2">
-            <section class="overflow-hidden rounded-xl border border-[#DCE3DB] bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
+            <section class="overflow-hidden rounded-[4px] border border-[#E4DDD2] bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
                 <div class="flex items-center justify-between border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
                     <h2 class="text-lg font-semibold">Tenant terbaru</h2>
                     <a href="{{ route('admin.tenants.index') }}" class="text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400">
@@ -86,7 +86,7 @@
                 </div>
             </section>
 
-            <section class="overflow-hidden rounded-xl border border-zinc-300 dark:border-zinc-700">
+            <section class="overflow-hidden rounded-[4px] border border-zinc-300 dark:border-zinc-700">
                 <div class="flex items-center justify-between border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
                     <h2 class="text-lg font-semibold">Aktivitas audit terbaru</h2>
                     <a href="{{ route('admin.audit-logs.index') }}" class="text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400">

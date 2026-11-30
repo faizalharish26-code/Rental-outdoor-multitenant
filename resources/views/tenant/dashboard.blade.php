@@ -5,7 +5,7 @@
                 {{ $tenant->name }}
             </p>
 
-            <h1 class="mt-1 text-3xl font-bold tracking-tight">
+            <h1 class="font-serif mt-1 text-3xl font-bold tracking-tight">
                 Dashboard Admin Toko
             </h1>
 
@@ -18,29 +18,29 @@
             aria-label="Ringkasan toko"
             class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
         >
-            <article class="rounded-xl border border-[#DCE3DB] bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
-                <h2 class="text-sm font-medium text-[#58665E] dark:text-zinc-300">
+            <article class="rounded-[4px] border border-[#E4DDD2] bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
+                <h2 class="text-sm font-medium text-[#66625A] dark:text-zinc-300">
                     Produk katalog
                 </h2>
-                <p class="mt-2 text-3xl font-bold text-[#1F4D3A] dark:text-white">{{ $productCount }}</p>
+                <p class="mt-2 text-3xl font-bold text-[#2B3E2F] dark:text-white">{{ $productCount }}</p>
             </article>
 
-            <article class="rounded-xl border border-[#DCE3DB] bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
-                <h2 class="text-sm font-medium text-[#58665E] dark:text-zinc-300">
+            <article class="rounded-[4px] border border-[#E4DDD2] bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
+                <h2 class="text-sm font-medium text-[#66625A] dark:text-zinc-300">
                     Produk ditampilkan
                 </h2>
-                <p class="mt-2 text-3xl font-bold text-[#1F4D3A] dark:text-white">{{ $availableProductCount }}</p>
+                <p class="mt-2 text-3xl font-bold text-[#2B3E2F] dark:text-white">{{ $availableProductCount }}</p>
             </article>
 
-            <article class="rounded-xl border border-[#DCE3DB] bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
-                <h2 class="text-sm font-medium text-[#58665E] dark:text-zinc-300">
+            <article class="rounded-[4px] border border-[#E4DDD2] bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
+                <h2 class="text-sm font-medium text-[#66625A] dark:text-zinc-300">
                     Kategori
                 </h2>
-                <p class="mt-2 text-3xl font-bold text-[#1F4D3A] dark:text-white">{{ $categoryCount }}</p>
+                <p class="mt-2 text-3xl font-bold text-[#2B3E2F] dark:text-white">{{ $categoryCount }}</p>
             </article>
 
-            <article class="rounded-xl border border-[#F5D099] bg-[#FFF1D9] p-5 shadow-sm dark:border-amber-800 dark:bg-amber-950">
-                <h2 class="text-sm font-medium text-[#B45309] dark:text-amber-200">
+            <article class="rounded-[4px] border border-[#F5D099] bg-[#FDF6EE] p-5 shadow-sm dark:border-amber-800 dark:bg-amber-950">
+                <h2 class="text-sm font-medium text-[#9A4A28] dark:text-amber-200">
                     Pesanan menunggu
                 </h2>
                 <p class="mt-2 text-3xl font-bold text-amber-950 dark:text-amber-100">
@@ -52,14 +52,14 @@
         <nav aria-label="Pintasan pengelolaan toko" class="flex flex-wrap gap-3">
             <a
                 href="{{ route('tenant.products.index', $tenant) }}"
-                class="inline-flex min-h-11 items-center rounded-lg bg-green-800 px-4 py-2 font-semibold text-white hover:bg-green-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+                class="inline-flex min-h-11 items-center rounded-[4px] bg-green-800 px-4 py-2 font-semibold text-white hover:bg-green-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
             >
                 Kelola produk
             </a>
 
             <a
                 href="{{ route('tenant.categories.index', $tenant) }}"
-                class="inline-flex min-h-11 items-center rounded-lg border border-zinc-300 px-4 py-2 font-semibold hover:bg-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                class="inline-flex min-h-11 items-center rounded-[4px] border border-zinc-300 px-4 py-2 font-semibold hover:bg-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 dark:border-zinc-700 dark:hover:bg-zinc-800"
             >
                 Kelola kategori
             </a>
@@ -74,11 +74,11 @@
             </div>
 
             @if ($recentProducts->isEmpty())
-                <div class="rounded-xl border border-dashed border-zinc-300 p-6 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
+                <div class="rounded-[4px] border border-dashed border-zinc-300 p-6 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
                     Belum ada produk untuk ditampilkan.
                 </div>
             @else
-                <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700">
+                <div class="overflow-x-auto rounded-[4px] border border-zinc-200 dark:border-zinc-700">
                     <table class="min-w-[650px] w-full text-left text-sm">
                         <thead class="bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
                             <tr>

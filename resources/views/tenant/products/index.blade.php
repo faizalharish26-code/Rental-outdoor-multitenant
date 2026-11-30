@@ -5,7 +5,7 @@
                 <p class="text-sm font-semibold text-amber-800 dark:text-amber-300">
                     {{ $tenant->name }}
                 </p>
-                <h1 class="mt-1 text-3xl font-bold tracking-tight">Produk rental</h1>
+                <h1 class="font-serif mt-1 text-3xl font-bold tracking-tight">Produk rental</h1>
                 <p class="mt-2 text-zinc-600 dark:text-zinc-300">
                     Kelola produk yang ditawarkan oleh tenant ini.
                 </p>
@@ -13,33 +13,33 @@
 
             <a
                 href="{{ route('tenant.products.create', $tenant) }}"
-                class="inline-flex min-h-11 items-center rounded-lg bg-[#1F4D3A] px-4 py-2 font-semibold text-white transition hover:bg-[#173b2c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+                class="inline-flex min-h-11 items-center rounded-[4px] bg-[#2B3E2F] px-4 py-2 font-semibold text-white transition hover:bg-[#1F2E22] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
             >
                 Tambah produk
             </a>
         </header>
 
         @if (session('success'))
-            <div role="status" class="rounded-lg border border-green-300 bg-green-50 p-4 text-green-900 dark:border-green-800 dark:bg-green-950 dark:text-green-100">
+            <div role="status" class="rounded-[4px] border border-green-300 bg-green-50 p-4 text-green-900 dark:border-green-800 dark:bg-green-950 dark:text-green-100">
                 {{ session('success') }}
             </div>
         @endif
 
         @if ($products->isEmpty())
-            <section class="rounded-xl border border-dashed border-zinc-300 p-8 text-center dark:border-zinc-700">
+            <section class="rounded-[4px] border border-dashed border-zinc-300 p-8 text-center dark:border-zinc-700">
                 <h2 class="text-xl font-semibold">Belum ada produk</h2>
                 <p class="mt-2 text-zinc-600 dark:text-zinc-300">
                     Tambahkan produk pertama untuk tenant ini.
                 </p>
                 <a
                     href="{{ route('tenant.products.create', $tenant) }}"
-                    class="mt-5 inline-flex min-h-11 items-center rounded-lg bg-[#1F4D3A] px-4 py-2 font-semibold text-white hover:bg-[#173b2c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+                    class="mt-5 inline-flex min-h-11 items-center rounded-[4px] bg-[#2B3E2F] px-4 py-2 font-semibold text-white hover:bg-[#1F2E22] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
                 >
                     Tambah produk
                 </a>
             </section>
         @else
-            <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700">
+            <div class="overflow-x-auto rounded-[4px] border border-zinc-200 dark:border-zinc-700">
                 <table class="min-w-[760px] w-full text-left text-sm">
                     <thead class="bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
                         <tr>

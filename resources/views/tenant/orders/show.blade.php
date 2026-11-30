@@ -5,7 +5,7 @@
                 <p class="text-sm font-semibold text-amber-800 dark:text-amber-300">
                     {{ $tenant->name }}
                 </p>
-                <h1 class="mt-1 text-3xl font-bold tracking-tight">
+                <h1 class="font-serif mt-1 text-3xl font-bold tracking-tight">
                     Detail pesanan
                 </h1>
                 <p class="mt-2 text-zinc-600 dark:text-zinc-300">
@@ -15,49 +15,49 @@
 
             <a
                 href="{{ route('tenant.orders.index', $tenant) }}"
-                class="inline-flex min-h-11 items-center rounded-lg border border-zinc-300 px-4 py-2 font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                class="inline-flex min-h-11 items-center rounded-[4px] border border-zinc-300 px-4 py-2 font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
             >
                 Kembali ke daftar pesanan
             </a>
         </header>
 
         @if (session('success'))
-            <div class="rounded-lg border border-green-300 bg-green-50 p-4 text-green-900 dark:border-green-800 dark:bg-green-950 dark:text-green-200">
+            <div class="rounded-[4px] border border-green-300 bg-green-50 p-4 text-green-900 dark:border-green-800 dark:bg-green-950 dark:text-green-200">
                 {{ session('success') }}
             </div>
         @endif
 
         @error('status')
-            <div class="rounded-lg border border-red-300 bg-red-50 p-4 text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
+            <div class="rounded-[4px] border border-red-300 bg-red-50 p-4 text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
                 {{ $message }}
             </div>
         @enderror
 
         @error('returns')
-            <div class="rounded-lg border border-red-300 bg-red-50 p-4 text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
+            <div class="rounded-[4px] border border-red-300 bg-red-50 p-4 text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
                 {{ $message }}
             </div>
         @enderror
 
         <section class="grid gap-4 sm:grid-cols-2">
-            <article class="rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
+            <article class="rounded-[4px] border border-zinc-200 p-5 dark:border-zinc-700">
                 <h2 class="font-semibold">Pelanggan</h2>
                 <p class="mt-2">{{ $order->user?->name ?? 'Pelanggan' }}</p>
             </article>
 
-            <article class="rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
+            <article class="rounded-[4px] border border-zinc-200 p-5 dark:border-zinc-700">
                 <h2 class="font-semibold">Status pesanan</h2>
                 <p class="mt-2">{{ ucfirst($order->status) }}</p>
             </article>
 
-            <article class="rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
+            <article class="rounded-[4px] border border-zinc-200 p-5 dark:border-zinc-700">
                 <h2 class="font-semibold">Mulai sewa</h2>
                 <p class="mt-2">
                     {{ \Illuminate\Support\Carbon::parse($order->start_date)->format('d/m/Y H:i') }}
                 </p>
             </article>
 
-            <article class="rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
+            <article class="rounded-[4px] border border-zinc-200 p-5 dark:border-zinc-700">
                 <h2 class="font-semibold">Selesai sewa</h2>
                 <p class="mt-2">
                     {{ \Illuminate\Support\Carbon::parse($order->end_date)->format('d/m/Y H:i') }}
@@ -66,7 +66,7 @@
         </section>
 
         @if ($order->status === 'pending')
-            <section class="rounded-xl border border-amber-300 bg-amber-50 p-5 dark:border-amber-800 dark:bg-amber-950">
+            <section class="rounded-[4px] border border-amber-300 bg-amber-50 p-5 dark:border-amber-800 dark:bg-amber-950">
                 <h2 class="font-semibold">Tindakan pesanan</h2>
                 <p class="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
                     Status DP: {{ $order->payment_status === 'paid' ? 'sudah dibayar' : 'menunggu pembayaran pelanggan' }}.
@@ -84,7 +84,7 @@
 
                         <button
                             type="submit"
-                            class="inline-flex min-h-11 items-center rounded-lg border border-red-300 px-4 py-2 font-semibold text-red-800 hover:bg-red-100 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-950"
+                            class="inline-flex min-h-11 items-center rounded-[4px] border border-red-300 px-4 py-2 font-semibold text-red-800 hover:bg-red-100 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-950"
                         >
                             Batalkan pesanan
                         </button>
@@ -92,7 +92,7 @@
                 </div>
             </section>
         @elseif ($order->status === 'paid')
-            <section class="rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
+            <section class="rounded-[4px] border border-zinc-200 p-5 dark:border-zinc-700">
                 <h2 class="font-semibold">Tindakan pesanan</h2>
                 <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-300">
                     Tandai pesanan sudah diserahkan saat barang diberikan kepada pelanggan.
@@ -108,14 +108,14 @@
 
                     <button
                         type="submit"
-                        class="inline-flex min-h-11 items-center rounded-lg bg-[#1F4D3A] px-4 py-2 font-semibold text-white hover:bg-[#173b2c]"
+                        class="inline-flex min-h-11 items-center rounded-[4px] bg-[#2B3E2F] px-4 py-2 font-semibold text-white hover:bg-[#1F2E22]"
                     >
                         Tandai sudah diserahkan
                     </button>
                 </form>
             </section>
         @elseif ($order->status === 'fulfilled')
-            <section class="rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
+            <section class="rounded-[4px] border border-zinc-200 p-5 dark:border-zinc-700">
                 <h2 class="font-semibold">Pemeriksaan barang kembali</h2>
                 <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-300">
                     Catat kondisi setiap unit. Unit rusak masuk ke daftar perawatan dan wajib diberi catatan.
@@ -127,7 +127,7 @@
                 @endphp
 
                 @if (! $returnItemsReady)
-                    <p class="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                    <p class="mt-4 rounded-[4px] bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
                         Pesanan ini belum memiliki unit inventaris untuk semua barang, jadi pengembalian belum dapat dicatat.
                     </p>
                 @else
@@ -145,7 +145,7 @@
                                 $noteField = "returns.{$item->id}.note";
                             @endphp
 
-                            <fieldset class="grid gap-4 rounded-lg border border-zinc-200 p-4 sm:grid-cols-2 dark:border-zinc-700">
+                            <fieldset class="grid gap-4 rounded-[4px] border border-zinc-200 p-4 sm:grid-cols-2 dark:border-zinc-700">
                                 <legend class="px-2 font-semibold">
                                     {{ $item->product?->name ?? 'Produk' }}
                                     ({{ $item->inventoryUnit->unit_code }})
@@ -159,7 +159,7 @@
                                         id="condition-{{ $item->id }}"
                                         name="returns[{{ $item->id }}][condition]"
                                         required
-                                        class="mt-1 min-h-11 w-full rounded-lg border border-zinc-300 bg-white px-3 dark:border-zinc-600 dark:bg-zinc-900"
+                                        class="mt-1 min-h-11 w-full rounded-[4px] border border-zinc-300 bg-white px-3 dark:border-zinc-600 dark:bg-zinc-900"
                                     >
                                         <option value="good" @selected(old($conditionField, $item->inventoryUnit->condition) === 'good')>
                                             Baik
@@ -185,7 +185,7 @@
                                         name="returns[{{ $item->id }}][note]"
                                         rows="2"
                                         maxlength="2000"
-                                        class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 dark:border-zinc-600 dark:bg-zinc-900"
+                                        class="mt-1 w-full rounded-[4px] border border-zinc-300 bg-white px-3 py-2 dark:border-zinc-600 dark:bg-zinc-900"
                                     >{{ old($noteField) }}</textarea>
                                     @error($noteField)
                                         <p class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p>
@@ -198,7 +198,7 @@
 
                         <button
                             type="submit"
-                            class="inline-flex min-h-11 items-center rounded-lg bg-[#1F4D3A] px-4 py-2 font-semibold text-white hover:bg-[#173b2c]"
+                            class="inline-flex min-h-11 items-center rounded-[4px] bg-[#2B3E2F] px-4 py-2 font-semibold text-white hover:bg-[#1F2E22]"
                         >
                             Simpan pemeriksaan dan selesaikan pesanan
                         </button>
@@ -216,11 +216,11 @@
             </div>
 
             @if ($order->items->isEmpty())
-                <div class="rounded-xl border border-dashed border-zinc-300 p-6 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
+                <div class="rounded-[4px] border border-dashed border-zinc-300 p-6 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
                     Belum ada rincian barang pada pesanan ini.
                 </div>
             @else
-                <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700">
+                <div class="overflow-x-auto rounded-[4px] border border-zinc-200 dark:border-zinc-700">
                     <table class="min-w-[760px] w-full text-left text-sm">
                         <thead class="bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
                             <tr>

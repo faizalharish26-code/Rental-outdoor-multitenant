@@ -32,16 +32,23 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     $featuredStores = Tenant::query()
         ->where('status', 'active')
-        ->withCount('products')
+        ->withCount(['products', 'reviews'])
+        ->withAvg('reviews', 'rating')
         ->latest()
         ->take(3)
         ->get();
 
     $latestProducts = Product::query()
-        ->with('tenant')
+        ->with(['tenant', 'category', 'images'])
+        ->withCount([
+            'inventoryUnits as ready_units_count' => fn ($q) => $q->where('status', 'available'),
+            'reviews',
+        ])
+        ->withAvg('reviews', 'rating')
+        ->where('is_available', true)
         ->whereHas('tenant', fn ($q) => $q->where('status', 'active'))
         ->latest()
-        ->take(6)
+        ->take(8)
         ->get();
 
     return view('dashboard', [
@@ -54,16 +61,23 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', function () {
         $featuredStores = Tenant::query()
             ->where('status', 'active')
-            ->withCount('products')
+            ->withCount(['products', 'reviews'])
+            ->withAvg('reviews', 'rating')
             ->latest()
             ->take(3)
             ->get();
 
         $latestProducts = Product::query()
-            ->with('tenant')
+            ->with(['tenant', 'category', 'images'])
+            ->withCount([
+                'inventoryUnits as ready_units_count' => fn ($q) => $q->where('status', 'available'),
+                'reviews',
+            ])
+            ->withAvg('reviews', 'rating')
+            ->where('is_available', true)
             ->whereHas('tenant', fn ($q) => $q->where('status', 'active'))
             ->latest()
-            ->take(6)
+            ->take(8)
             ->get();
 
         return view('dashboard', [
@@ -78,6 +92,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->group(function (): void {
             Route::get('/', [RentalCartController::class, 'index'])->name('index');
             Route::post('/add/{product}', [RentalCartController::class, 'add'])->name('add');
+            Route::patch('/items/{lineKey}', [RentalCartController::class, 'updateQuantity'])->name('update');
             Route::delete('/items/{lineKey}', [RentalCartController::class, 'remove'])->name('remove');
             Route::delete('/clear', [RentalCartController::class, 'clear'])->name('clear');
         });
