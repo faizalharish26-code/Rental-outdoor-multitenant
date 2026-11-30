@@ -175,6 +175,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/finance', [TenantFinanceController::class, 'index'])
                 ->name('finance.index');
 
+            Route::put('/finance/bank-account', [TenantFinanceController::class, 'updateBankAccount'])
+                ->name('finance.bank-account.update');
+
             Route::post('/finance/payouts', [TenantFinanceController::class, 'storePayout'])
                 ->name('finance.payouts.store');
 

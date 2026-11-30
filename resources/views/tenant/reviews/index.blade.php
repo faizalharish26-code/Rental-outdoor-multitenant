@@ -34,13 +34,13 @@
                                 <tr>
                                     <td class="px-5 py-3.5 font-medium text-[#1C1B18]">{{ $review->user->name ?? 'Pelanggan' }}</td>
                                     <td class="px-5 py-3.5">{{ $review->product->name ?? '-' }}</td>
-                                    <td class="px-5 py-3.5">
-                                        <span class="rounded-full bg-[#F1ECE3] px-2.5 py-0.5 text-xs font-bold text-[#2B3E2F]">
+                                    <td class="whitespace-nowrap px-5 py-3.5">
+                                        <span class="inline-flex items-center whitespace-nowrap rounded-full bg-[#F1ECE3] px-2.5 py-0.5 text-xs font-bold tabular-nums text-[#2B3E2F]">
                                             {{ $review->rating }} / 5
                                         </span>
                                     </td>
                                     <td class="px-5 py-3.5 text-[#66625A]">{{ $review->comment ?: '-' }}</td>
-                                    <td class="px-5 py-3.5 text-xs text-[#66625A]">{{ $review->created_at?->format('d M Y H:i') }}</td>
+                                    <td class="whitespace-nowrap px-5 py-3.5 text-xs tabular-nums text-[#66625A]">{{ $review->created_at?->format('d M Y H:i') }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

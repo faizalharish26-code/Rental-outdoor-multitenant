@@ -247,19 +247,56 @@ class CustomerRentalFlowsTest extends TestCase
 
         $this->assertSame(2, Dispute::query()->where('order_id', $order->id)->count());
 
-        // Tenant finance & payout request
+        // Tenant finance: newly completed order is held in 3-day clearing
         $this->actingAs($owner)
             ->get(route('tenant.finance.index', $tenant))
             ->assertOk()
+            ->assertSee('Saldo Dalam Kliring')
             ->assertSee('120.000');
+
+        // Save default payout bank account
+        $this->actingAs($owner)
+            ->put(route('tenant.finance.bank-account.update', $tenant), [
+                'payout_bank_name' => 'BCA',
+                'payout_account_number' => '1234567890',
+                'payout_account_holder' => 'GH Adventure Banyuwangi',
+            ])
+            ->assertRedirect();
+
+        $tenant->refresh();
+        $this->assertSame('BCA', $tenant->payout_bank_name);
+        $this->assertSame('1234567890', $tenant->payout_account_number);
+
+        // Payout blocked while funds are still within 3-day clearing period
+        $this->actingAs($owner)
+            ->post(route('tenant.finance.payouts.store', $tenant), [
+                'amount' => 50000,
+                'bank_name' => 'BCA',
+                'account_number' => '1234567890',
+                'account_holder' => 'GH Adventure Banyuwangi',
+            ])
+            ->assertSessionHasErrors('amount');
+
+        $this->assertSame(0, TenantPayout::query()->where('tenant_id', $tenant->id)->count());
+
+        // After 3-day clearing period passes, funds settle into available balance
+        Order::query()->whereKey($order->id)->update(['updated_at' => now()->subDays(4)]);
 
         $this->actingAs($owner)
             ->post(route('tenant.finance.payouts.store', $tenant), [
                 'amount' => 50000,
+                'bank_name' => 'BCA',
+                'account_number' => '1234567890',
+                'account_holder' => 'GH Adventure Banyuwangi',
             ])
-            ->assertRedirect();
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
 
-        $this->assertSame(1, TenantPayout::query()->where('tenant_id', $tenant->id)->count());
+        $payout = TenantPayout::query()->where('tenant_id', $tenant->id)->first();
+        $this->assertNotNull($payout);
+        $this->assertSame('BCA', $payout->bank_name);
+        $this->assertSame('1234567890', $payout->account_number);
+        $this->assertSame('GH Adventure Banyuwangi', $payout->account_holder);
 
         // Non-member cannot access tenant finance
         $this->actingAs($customer)

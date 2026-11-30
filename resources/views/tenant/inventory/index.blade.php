@@ -45,9 +45,9 @@
             <label class="sr-only" for="search">Cari unit</label>
             <input id="search" name="search" value="{{ request('search') }}"
                    placeholder="Cari kode unit atau produk"
-                   class="min-h-11 rounded-[4px] border-zinc-300 px-3 dark:border-zinc-700 dark:bg-zinc-900">
+                   class="min-h-11 rounded-[4px] border border-zinc-300 bg-white px-3 text-[#1C1B18] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2B3E2F] dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
 
-            <button class="min-h-11 rounded-[4px] border px-4 py-2 font-semibold">
+            <button class="min-h-11 rounded-[4px] border border-zinc-300 bg-white px-4 py-2 font-semibold hover:bg-[#F1ECE3] dark:border-zinc-700 dark:bg-zinc-900">
                 Cari
             </button>
         </form>
@@ -77,11 +77,11 @@
                                 <td class="p-4">{{ ucfirst($unit->condition) }}</td>
                                 <td class="p-4">
                                     @if ($unit->status === 'maintenance')
-                                        <span class="rounded-full bg-amber-100 px-3 py-1 text-amber-900">
+                                        <span class="inline-flex items-center whitespace-nowrap rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">
                                             Perawatan
                                         </span>
                                     @else
-                                        <span class="rounded-full bg-green-100 px-3 py-1 text-green-900">
+                                        <span class="inline-flex items-center whitespace-nowrap rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-900">
                                             Siap disewa
                                         </span>
                                     @endif

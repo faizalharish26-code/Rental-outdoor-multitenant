@@ -23,6 +23,9 @@ class Tenant extends Model
         'address',
         'operational_hours',
         'status',
+        'payout_bank_name',
+        'payout_account_number',
+        'payout_account_holder',
     ];
 
     protected function casts(): array

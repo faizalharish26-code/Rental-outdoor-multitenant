@@ -46,6 +46,7 @@
                         <tr>
                             <th class="px-5 py-3 font-semibold">Referensi</th>
                             <th class="px-5 py-3 font-semibold">Toko</th>
+                            <th class="px-5 py-3 font-semibold">Rekening Tujuan</th>
                             <th class="px-5 py-3 font-semibold">Nominal</th>
                             <th class="px-5 py-3 font-semibold">Status</th>
                             <th class="px-5 py-3 font-semibold">Diajukan</th>
@@ -55,16 +56,24 @@
                     <tbody class="divide-y divide-[#E4DDD2]">
                         @forelse ($payouts as $payout)
                             <tr>
-                                <td class="px-5 py-3.5 font-mono text-xs font-semibold">{{ $payout->reference_code }}</td>
+                                <td class="whitespace-nowrap px-5 py-3.5 font-mono text-xs font-semibold">{{ $payout->reference_code }}</td>
                                 <td class="px-5 py-3.5 font-semibold text-[#1C1B18]">{{ $payout->tenant->name ?? '-' }}</td>
-                                <td class="px-5 py-3.5 font-semibold text-[#2B3E2F]">Rp {{ number_format((float) $payout->amount, 0, ',', '.') }}</td>
-                                <td class="px-5 py-3.5">
-                                    <span class="rounded-full px-2.5 py-0.5 text-xs font-bold capitalize {{ $payout->status === 'completed' ? 'bg-[#F1ECE3] text-[#2B3E2F]' : ($payout->status === 'rejected' ? 'bg-[#FDF6EE] text-[#9A4A28]' : 'bg-[#FDF6EE] text-[#9A4A28]') }}">
+                                <td class="px-5 py-3.5 text-xs">
+                                    @if ($payout->bank_name)
+                                        <p class="font-semibold text-[#1C1B18]">{{ $payout->bank_name }} · <span class="font-mono">{{ $payout->account_number }}</span></p>
+                                        <p class="text-[#66625A]">a.n. {{ $payout->account_holder }}</p>
+                                    @else
+                                        <span class="text-[#66625A]">Belum diisi</span>
+                                    @endif
+                                </td>
+                                <td class="whitespace-nowrap px-5 py-3.5 font-semibold tabular-nums text-[#2B3E2F]">Rp {{ number_format((float) $payout->amount, 0, ',', '.') }}</td>
+                                <td class="whitespace-nowrap px-5 py-3.5">
+                                    <span class="inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-bold capitalize {{ $payout->status === 'completed' ? 'bg-[#F1ECE3] text-[#2B3E2F]' : ($payout->status === 'rejected' ? 'bg-[#FDF6EE] text-[#9A4A28]' : 'bg-[#FDF6EE] text-[#9A4A28]') }}">
                                         {{ $payout->status }}
                                     </span>
                                 </td>
-                                <td class="px-5 py-3.5 text-xs text-[#66625A]">{{ $payout->created_at?->format('d M Y H:i') }}</td>
-                                <td class="px-5 py-3.5 text-right">
+                                <td class="whitespace-nowrap px-5 py-3.5 text-xs tabular-nums text-[#66625A]">{{ $payout->created_at?->format('d M Y H:i') }}</td>
+                                <td class="whitespace-nowrap px-5 py-3.5 text-right">
                                     @if ($payout->status === 'pending')
                                         <div class="inline-flex gap-2">
                                             <form method="POST" action="{{ route('admin.payouts.status', $payout) }}">
@@ -93,7 +102,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-5 py-10 text-center text-[#66625A]">
+                                <td colspan="7" class="px-5 py-10 text-center text-[#66625A]">
                                     Belum ada pengajuan pencairan dana.
                                 </td>
                             </tr>

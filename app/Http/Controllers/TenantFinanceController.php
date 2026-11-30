@@ -16,22 +16,28 @@ use Illuminate\View\View;
 
 class TenantFinanceController extends Controller
 {
+    public const CLEARING_DAYS = 3;
+
+    /** @var list<string> */
+    public const SUPPORTED_BANKS = [
+        'BCA',
+        'BRI',
+        'BNI',
+        'Mandiri',
+        'BSI',
+        'CIMB Niaga',
+        'Bank Jatim',
+        'GoPay',
+        'OVO',
+        'DANA',
+        'ShopeePay',
+    ];
+
     public function index(Tenant $tenant): View
     {
         Gate::authorize('viewAny', [Product::class, $tenant]);
 
-        $completedOrdersQuery = Order::query()
-            ->where('tenant_id', $tenant->id)
-            ->where('status', 'completed');
-
-        $totalGrossRevenue = (float) (clone $completedOrdersQuery)->sum('total_amount');
-
-        $totalRequestedOrPaid = (float) TenantPayout::query()
-            ->where('tenant_id', $tenant->id)
-            ->whereIn('status', ['pending', 'approved', 'paid', 'completed'])
-            ->sum('amount');
-
-        $availableBalance = max(0.0, $totalGrossRevenue - $totalRequestedOrPaid);
+        $balances = $this->calculateBalances($tenant);
 
         $orders = Order::query()
             ->where('tenant_id', $tenant->id)
@@ -46,15 +52,94 @@ class TenantFinanceController extends Controller
 
         return view('tenant.finance.index', [
             'tenant' => $tenant,
-            'totalGrossRevenue' => $totalGrossRevenue,
-            'totalRequestedOrPaid' => $totalRequestedOrPaid,
-            'availableBalance' => $availableBalance,
+            'clearingDays' => self::CLEARING_DAYS,
+            'supportedBanks' => self::SUPPORTED_BANKS,
+            'totalGrossRevenue' => $balances['totalGrossRevenue'],
+            'clearingBalance' => $balances['clearingBalance'],
+            'totalRequestedOrPaid' => $balances['totalRequestedOrPaid'],
+            'availableBalance' => $balances['availableBalance'],
             'orders' => $orders,
             'payouts' => $payouts,
         ]);
     }
 
+    public function updateBankAccount(Request $request, Tenant $tenant): RedirectResponse
+    {
+        $this->authorizeOwner($request, $tenant);
+
+        $validated = $request->validate([
+            'payout_bank_name' => ['required', 'string', 'max:100'],
+            'payout_account_number' => ['required', 'string', 'min:5', 'max:50'],
+            'payout_account_holder' => ['required', 'string', 'min:2', 'max:150'],
+        ]);
+
+        $tenant->update([
+            'payout_bank_name' => trim($validated['payout_bank_name']),
+            'payout_account_number' => trim($validated['payout_account_number']),
+            'payout_account_holder' => trim($validated['payout_account_holder']),
+        ]);
+
+        return back()->with('success', 'Rekening pencairan utama toko berhasil disimpan.');
+    }
+
     public function storePayout(Request $request, Tenant $tenant): RedirectResponse
+    {
+        $this->authorizeOwner($request, $tenant);
+
+        $validated = $request->validate([
+            'amount' => ['required', 'numeric', 'min:10000'],
+            'bank_name' => ['required', 'string', 'max:100'],
+            'account_number' => ['required', 'string', 'min:5', 'max:50'],
+            'account_holder' => ['required', 'string', 'min:2', 'max:150'],
+        ]);
+
+        $bankName = trim($validated['bank_name']);
+        $accountNumber = trim($validated['account_number']);
+        $accountHolder = trim($validated['account_holder']);
+
+        DB::transaction(function () use ($tenant, $validated, $bankName, $accountNumber, $accountHolder): void {
+            $balances = $this->calculateBalances($tenant, lock: true);
+            $availableBalance = $balances['availableBalance'];
+            $clearingBalance = $balances['clearingBalance'];
+            $requestedAmount = (float) $validated['amount'];
+
+            if ($requestedAmount > $availableBalance) {
+                $message = 'Nominal pencairan melebihi saldo tersedia (Rp '.number_format($availableBalance, 0, ',', '.').').';
+
+                if ($clearingBalance > 0) {
+                    $message .= ' Dana Rp '.number_format($clearingBalance, 0, ',', '.').' masih dalam masa kliring '.self::CLEARING_DAYS.' hari.';
+                }
+
+                throw ValidationException::withMessages([
+                    'amount' => $message,
+                ]);
+            }
+
+            TenantPayout::create([
+                'tenant_id' => $tenant->id,
+                'order_id' => null,
+                'amount' => $requestedAmount,
+                'bank_name' => $bankName,
+                'account_number' => $accountNumber,
+                'account_holder' => $accountHolder,
+                'status' => 'pending',
+                'reference_code' => 'PO-'.strtoupper(Str::random(10)),
+                'paid_at' => null,
+            ]);
+
+            if (! $tenant->payout_bank_name || ! $tenant->payout_account_number) {
+                $tenant->update([
+                    'payout_bank_name' => $bankName,
+                    'payout_account_number' => $accountNumber,
+                    'payout_account_holder' => $accountHolder,
+                ]);
+            }
+        });
+
+        return back()->with('success', 'Pengajuan pencairan dana berhasil dibuat dan menunggu pemrosesan.');
+    }
+
+    private function authorizeOwner(Request $request, Tenant $tenant): void
     {
         $user = $request->user();
         $isOwner = $user !== null && $user->tenantStaff()
@@ -64,43 +149,56 @@ class TenantFinanceController extends Controller
             ->exists();
 
         abort_unless($isOwner, 403);
+    }
 
-        $validated = $request->validate([
-            'amount' => ['required', 'numeric', 'min:10000'],
-        ]);
+    /**
+     * @return array{totalGrossRevenue: float, clearingBalance: float, totalRequestedOrPaid: float, availableBalance: float}
+     */
+    private function calculateBalances(Tenant $tenant, bool $lock = false): array
+    {
+        $clearingCutoff = now()->subDays(self::CLEARING_DAYS);
 
-        DB::transaction(function () use ($tenant, $validated): void {
-            $totalGrossRevenue = (float) Order::query()
-                ->where('tenant_id', $tenant->id)
-                ->where('status', 'completed')
-                ->lockForUpdate()
-                ->sum('total_amount');
+        $completedQuery = Order::query()
+            ->where('tenant_id', $tenant->id)
+            ->where('status', 'completed');
 
-            $totalRequestedOrPaid = (float) TenantPayout::query()
-                ->where('tenant_id', $tenant->id)
-                ->whereIn('status', ['pending', 'approved', 'paid', 'completed'])
-                ->lockForUpdate()
-                ->sum('amount');
+        $settledQuery = Order::query()
+            ->where('tenant_id', $tenant->id)
+            ->where('status', 'completed')
+            ->where('updated_at', '<=', $clearingCutoff);
 
-            $availableBalance = max(0.0, $totalGrossRevenue - $totalRequestedOrPaid);
-            $requestedAmount = (float) $validated['amount'];
+        $clearingQuery = Order::query()
+            ->where('tenant_id', $tenant->id)
+            ->where(function ($query) use ($clearingCutoff): void {
+                $query->whereIn('status', ['paid', 'picked_up'])
+                    ->orWhere(function ($completedRecent) use ($clearingCutoff): void {
+                        $completedRecent->where('status', 'completed')
+                            ->where('updated_at', '>', $clearingCutoff);
+                    });
+            });
 
-            if ($requestedAmount > $availableBalance) {
-                throw ValidationException::withMessages([
-                    'amount' => 'Nominal pencairan melebihi saldo tersedia (Rp '.number_format($availableBalance, 0, ',', '.').').',
-                ]);
-            }
+        $payoutQuery = TenantPayout::query()
+            ->where('tenant_id', $tenant->id)
+            ->whereIn('status', ['pending', 'approved', 'paid', 'completed']);
 
-            TenantPayout::create([
-                'tenant_id' => $tenant->id,
-                'order_id' => null,
-                'amount' => $requestedAmount,
-                'status' => 'pending',
-                'reference_code' => 'PO-'.strtoupper(Str::random(10)),
-                'paid_at' => null,
-            ]);
-        });
+        if ($lock) {
+            $completedQuery->lockForUpdate();
+            $settledQuery->lockForUpdate();
+            $clearingQuery->lockForUpdate();
+            $payoutQuery->lockForUpdate();
+        }
 
-        return back()->with('success', 'Pengajuan pencairan dana berhasil dibuat dan menunggu pemrosesan.');
+        $totalGrossRevenue = (float) $completedQuery->sum('total_amount');
+        $settledRevenue = (float) $settledQuery->sum('total_amount');
+        $clearingBalance = (float) $clearingQuery->sum('total_amount');
+        $totalRequestedOrPaid = (float) $payoutQuery->sum('amount');
+        $availableBalance = max(0.0, $settledRevenue - $totalRequestedOrPaid);
+
+        return [
+            'totalGrossRevenue' => $totalGrossRevenue,
+            'clearingBalance' => $clearingBalance,
+            'totalRequestedOrPaid' => $totalRequestedOrPaid,
+            'availableBalance' => $availableBalance,
+        ];
     }
 }
