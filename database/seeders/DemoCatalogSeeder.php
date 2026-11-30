@@ -20,6 +20,28 @@ class DemoCatalogSeeder extends Seeder
         }
 
         DB::transaction(function (): void {
+            // 1. Akun khusus Super Admin Platform (terpisah dari pemilik toko)
+            User::updateOrCreate(
+                ['email' => 'superadmin@rentaloutdoor.test'],
+                [
+                    'name' => 'Super Admin Platform',
+                    'email_verified_at' => now(),
+                    'password' => Hash::make('DemoOutdoor123!'),
+                    'is_platform_admin' => true,
+                ]
+            );
+
+            // 2. Akun khusus Pelanggan Biasa (tidak memiliki toko)
+            User::firstOrCreate(
+                ['email' => 'pelanggan@example.com'],
+                [
+                    'name' => 'Pelanggan Demo',
+                    'email_verified_at' => now(),
+                    'password' => Hash::make('DemoOutdoor123!'),
+                    'is_platform_admin' => false,
+                ]
+            );
+
             $stores = [
                 [
                     'owner_name' => 'Owner Demo Wisnu',

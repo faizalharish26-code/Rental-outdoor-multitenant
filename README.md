@@ -41,18 +41,16 @@ php artisan db:seed --class=DemoCatalogSeeder
 php artisan db:seed --class=CustomerCatalogSeeder
 ```
 
-Untuk menjadikan akun demo juga memiliki akses **Super Admin Platform**:
-
-```bash
-php artisan tinker --execute="App\Models\User::where('email', 'owner.wisnu@example.com')->update(['is_platform_admin' => true]);"
-```
-
 ### Akun Demo (`DemoCatalogSeeder`)
 
-| Peran | Email | Password | Toko |
-|---|---|---|---|
-| Owner Demo Wisnu | `owner.wisnu@example.com` | `DemoOutdoor123!` | `demo-wisnu-outdoor` |
-| Owner Demo Fais | `owner.fais@example.com` | `DemoOutdoor123!` | `demo-fais-outdoor` |
+Semua akun demo memakai password **`DemoOutdoor123!`** dengan peran yang terpisah jelas:
+
+| Peran | Email | Akses |
+|---|---|---|
+| **Super Admin Platform** | `superadmin@rentaloutdoor.test` | Panel Super Admin (`/admin/dashboard`, kelola tenant, pencairan dana, integrasi, log audit) |
+| **Admin Toko (Owner Wisnu)** | `owner.wisnu@example.com` | Panel Admin Toko `demo-wisnu-outdoor` |
+| **Admin Toko (Owner Fais)** | `owner.fais@example.com` | Panel Admin Toko `demo-fais-outdoor` |
+| **Pelanggan Biasa** | `pelanggan@example.com` | Jelajah katalog, keranjang, checkout, pesanan saya, & ajukan buka toko |
 
 ---
 
