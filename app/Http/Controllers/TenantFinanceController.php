@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Tenant;
@@ -79,6 +80,16 @@ class TenantFinanceController extends Controller
             'payout_account_holder' => trim($validated['payout_account_holder']),
         ]);
 
+        AuditLog::record(
+            actorId: $request->user()?->id,
+            action: 'tenant.bank_account_updated',
+            description: "Memperbarui rekening pencairan utama toko {$tenant->name} ({$tenant->payout_bank_name} · {$tenant->payout_account_number}).",
+            tenantId: $tenant->id,
+            subjectType: Tenant::class,
+            subjectId: (string) $tenant->id,
+            ipAddress: $request->ip(),
+        );
+
         return back()->with('success', 'Rekening pencairan utama toko berhasil disimpan.');
     }
 
@@ -97,7 +108,9 @@ class TenantFinanceController extends Controller
         $accountNumber = trim($validated['account_number']);
         $accountHolder = trim($validated['account_holder']);
 
-        DB::transaction(function () use ($tenant, $validated, $bankName, $accountNumber, $accountHolder): void {
+        $payout = null;
+
+        DB::transaction(function () use ($tenant, $validated, $bankName, $accountNumber, $accountHolder, &$payout): void {
             $balances = $this->calculateBalances($tenant, lock: true);
             $availableBalance = $balances['availableBalance'];
             $clearingBalance = $balances['clearingBalance'];
@@ -115,7 +128,7 @@ class TenantFinanceController extends Controller
                 ]);
             }
 
-            TenantPayout::create([
+            $payout = TenantPayout::create([
                 'tenant_id' => $tenant->id,
                 'order_id' => null,
                 'amount' => $requestedAmount,
@@ -135,6 +148,18 @@ class TenantFinanceController extends Controller
                 ]);
             }
         });
+
+        if ($payout instanceof TenantPayout) {
+            AuditLog::record(
+                actorId: $request->user()?->id,
+                action: 'payout.requested',
+                description: "Mengajukan pencairan dana {$payout->reference_code} sebesar Rp ".number_format((float) $payout->amount, 0, ',', '.')." ke {$payout->bank_name} ({$payout->account_number}).",
+                tenantId: $tenant->id,
+                subjectType: TenantPayout::class,
+                subjectId: (string) $payout->id,
+                ipAddress: $request->ip(),
+            );
+        }
 
         return back()->with('success', 'Pengajuan pencairan dana berhasil dibuat dan menunggu pemrosesan.');
     }
@@ -170,7 +195,7 @@ class TenantFinanceController extends Controller
         $clearingQuery = Order::query()
             ->where('tenant_id', $tenant->id)
             ->where(function ($query) use ($clearingCutoff): void {
-                $query->whereIn('status', ['paid', 'picked_up'])
+                $query->whereIn('status', ['paid', 'fulfilled', 'picked_up'])
                     ->orWhere(function ($completedRecent) use ($clearingCutoff): void {
                         $completedRecent->where('status', 'completed')
                             ->where('updated_at', '>', $clearingCutoff);

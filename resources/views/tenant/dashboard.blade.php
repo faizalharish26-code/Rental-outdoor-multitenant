@@ -96,11 +96,11 @@
                                     <td class="p-4">{{ $product->category?->name ?? '-' }}</td>
                                     <td class="p-4">
                                         @if ($product->is_available)
-                                            <span class="rounded-full bg-green-100 px-3 py-1 text-green-900 dark:bg-green-950 dark:text-green-200">
+                                            <span class="inline-flex items-center whitespace-nowrap rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-900 dark:bg-green-950 dark:text-green-200">
                                                 Ditampilkan
                                             </span>
                                         @else
-                                            <span class="rounded-full bg-zinc-100 px-3 py-1 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200">
+                                            <span class="inline-flex items-center whitespace-nowrap rounded-full bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200">
                                                 Disembunyikan
                                             </span>
                                         @endif

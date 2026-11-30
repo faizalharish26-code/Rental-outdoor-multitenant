@@ -197,20 +197,41 @@
                                 <th class="px-4 py-3 font-semibold">No. Pesanan</th>
                                 <th class="px-4 py-3 font-semibold">Pelanggan</th>
                                 <th class="px-4 py-3 font-semibold">Status</th>
+                                <th class="px-4 py-3 font-semibold">Status Dana</th>
                                 <th class="px-4 py-3 text-right font-semibold">Total</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-[#E4DDD2]">
+                            @php
+                                $clearingCutoff = now()->subDays($clearingDays);
+                            @endphp
                             @forelse ($orders as $order)
                                 <tr>
                                     <td class="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold">{{ $order->order_number }}</td>
                                     <td class="px-4 py-3">{{ $order->user->name ?? 'Pelanggan' }}</td>
                                     <td class="whitespace-nowrap px-4 py-3 capitalize">{{ $order->status }}</td>
+                                    <td class="whitespace-nowrap px-4 py-3">
+                                        @if ($order->status === 'completed' && $order->updated_at && $order->updated_at->lte($clearingCutoff))
+                                            <span class="inline-flex items-center whitespace-nowrap rounded-full bg-[#F1ECE3] px-2.5 py-0.5 text-xs font-semibold text-[#2B3E2F]">
+                                                Sudah cair
+                                            </span>
+                                        @elseif ($order->status === 'completed' && $order->updated_at)
+                                            <span class="inline-flex items-center whitespace-nowrap rounded-full bg-[#FDF6EE] px-2.5 py-0.5 text-xs font-semibold text-[#9A4A28]">
+                                                Kliring · cair {{ $order->updated_at->copy()->addDays($clearingDays)->format('d M') }}
+                                            </span>
+                                        @elseif (in_array($order->status, ['paid', 'fulfilled', 'picked_up'], true))
+                                            <span class="inline-flex items-center whitespace-nowrap rounded-full bg-[#FDF6EE] px-2.5 py-0.5 text-xs font-semibold text-[#9A4A28]">
+                                                Kliring (sewa berjalan)
+                                            </span>
+                                        @else
+                                            <span class="text-xs text-[#66625A]">-</span>
+                                        @endif
+                                    </td>
                                     <td class="whitespace-nowrap px-4 py-3 text-right font-semibold tabular-nums text-[#2B3E2F]">Rp {{ number_format((float) ($order->total_amount ?? 0), 0, ',', '.') }}</td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="px-4 py-8 text-center text-[#66625A]">Belum ada pesanan.</td>
+                                    <td colspan="5" class="px-4 py-8 text-center text-[#66625A]">Belum ada pesanan.</td>
                                 </tr>
                             @endforelse
                         </tbody>

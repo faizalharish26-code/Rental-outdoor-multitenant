@@ -76,7 +76,7 @@
                                     {{ $tenant->products_count }} produk · {{ $tenant->orders_count }} pesanan · {{ $tenant->staff_count }} staf
                                 </p>
                             </div>
-                            <span class="rounded-full px-2.5 py-0.5 text-xs font-medium {{ $tenant->status === 'active' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200' }}">
+                            <span class="inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium {{ $tenant->status === 'active' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200' }}">
                                 {{ ucfirst($tenant->status) }}
                             </span>
                         </div>
@@ -86,7 +86,7 @@
                 </div>
             </section>
 
-            <section class="overflow-hidden rounded-[4px] border border-zinc-300 dark:border-zinc-700">
+            <section class="overflow-hidden rounded-[4px] border border-[#E4DDD2] bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
                 <div class="flex items-center justify-between border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
                     <h2 class="text-lg font-semibold">Aktivitas audit terbaru</h2>
                     <a href="{{ route('admin.audit-logs.index') }}" class="text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400">
