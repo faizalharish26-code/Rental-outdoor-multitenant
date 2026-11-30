@@ -71,6 +71,7 @@
                         class="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
                     >
                         <option value="active" @selected($tenant->status === 'active')>Active</option>
+                        <option value="pending" @selected($tenant->status === 'pending')>Pending</option>
                         <option value="inactive" @selected($tenant->status === 'inactive')>Inactive</option>
                         <option value="suspended" @selected($tenant->status === 'suspended')>Suspended</option>
                     </select>

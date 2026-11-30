@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreTenantStaffRequest;
+use App\Models\AuditLog;
 use App\Models\Tenant;
 use App\Models\TenantStaff;
 use App\Models\User;
@@ -46,11 +47,22 @@ class TenantStaffController extends Controller
                 ->withInput();
         }
 
-        $tenant->staff()->create([
+        $staff = $tenant->staff()->create([
             'user_id' => $user->id,
             'role' => $validated['role'],
             'is_active' => true,
         ]);
+
+        AuditLog::record(
+            actorId: $request->user()?->id,
+            action: 'tenant_staff.added',
+            description: "Menambahkan {$user->name} ({$user->email}) sebagai {$validated['role']} di {$tenant->name}.",
+            tenantId: $tenant->id,
+            subjectType: TenantStaff::class,
+            subjectId: (string) $staff->id,
+            metadata: ['role' => $validated['role']],
+            ipAddress: $request->ip(),
+        );
 
         return to_route('tenant.staff.index', $tenant)
             ->with('success', 'Anggota tim berhasil ditambahkan.');
@@ -70,6 +82,17 @@ class TenantStaffController extends Controller
         $staff->update([
             'is_active' => ! $staff->is_active,
         ]);
+
+        AuditLog::record(
+            actorId: $request->user()?->id,
+            action: $staff->is_active ? 'tenant_staff.activated' : 'tenant_staff.deactivated',
+            description: ($staff->is_active ? 'Mengaktifkan' : 'Menonaktifkan')." akses staf ID #{$staff->id} di {$tenant->name}.",
+            tenantId: $tenant->id,
+            subjectType: TenantStaff::class,
+            subjectId: (string) $staff->id,
+            metadata: ['is_active' => $staff->is_active],
+            ipAddress: $request->ip(),
+        );
 
         $message = $staff->is_active
             ? 'Akses staf berhasil diaktifkan kembali.'

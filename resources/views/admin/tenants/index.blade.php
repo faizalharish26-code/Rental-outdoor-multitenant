@@ -34,6 +34,7 @@
                 class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
             >
                 <option value="">Semua status</option>
+                <option value="pending" @selected($status === 'pending')>Pending</option>
                 <option value="active" @selected($status === 'active')>Active</option>
                 <option value="inactive" @selected($status === 'inactive')>Inactive</option>
                 <option value="suspended" @selected($status === 'suspended')>Suspended</option>

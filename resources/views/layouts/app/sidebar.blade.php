@@ -145,6 +145,15 @@
                             Pesanan Saya
                         </flux:sidebar.item>
 
+                        <flux:sidebar.item
+                            icon="building-storefront"
+                            :href="route('partner.create')"
+                            :current="request()->routeIs('partner.*')"
+                            wire:navigate
+                        >
+                            Buka Toko / Mitra
+                        </flux:sidebar.item>
+
                         @if (auth()->user()?->isPlatformAdmin())
                             <flux:sidebar.item
                                 icon="shield-check"
@@ -162,6 +171,24 @@
                                 wire:navigate
                             >
                                 Daftar Tenant
+                            </flux:sidebar.item>
+
+                            <flux:sidebar.item
+                                icon="banknotes"
+                                :href="route('admin.payouts.index')"
+                                :current="request()->routeIs('admin.payouts.*')"
+                                wire:navigate
+                            >
+                                Pencairan Dana
+                            </flux:sidebar.item>
+
+                            <flux:sidebar.item
+                                icon="signal"
+                                :href="route('admin.integrations.index')"
+                                :current="request()->routeIs('admin.integrations.*')"
+                                wire:navigate
+                            >
+                                Status Integrasi
                             </flux:sidebar.item>
 
                             <flux:sidebar.item

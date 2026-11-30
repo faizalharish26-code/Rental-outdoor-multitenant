@@ -30,7 +30,7 @@ class AdminTenantController extends Controller
                         ->orWhere('address', 'like', "%{$search}%");
                 });
             })
-            ->when(in_array($status, ['active', 'inactive', 'suspended'], true), function ($query) use ($status): void {
+            ->when(in_array($status, ['active', 'pending', 'inactive', 'suspended'], true), function ($query) use ($status): void {
                 $query->where('status', $status);
             })
             ->latest()
@@ -142,7 +142,7 @@ class AdminTenantController extends Controller
         $this->authorizePlatformAdmin($request);
 
         $validated = $request->validate([
-            'status' => ['required', 'string', Rule::in(['active', 'inactive', 'suspended'])],
+            'status' => ['required', 'string', Rule::in(['active', 'pending', 'inactive', 'suspended'])],
             'reason' => ['nullable', 'string', 'max:500'],
         ]);
 

@@ -141,6 +141,10 @@
                         <a href="{{ route('tenant.dashboard', $managedTenant) }}" class="rounded-lg border border-[#DCE3DB] bg-white px-3 py-1 font-semibold text-[#1F4D3A] hover:bg-[#F5F1E8]">
                             Kelola {{ $managedTenant->name }}
                         </a>
+                    @else
+                        <a href="{{ route('partner.create') }}" class="rounded-lg border border-[#1F4D3A] bg-[#1F4D3A] px-3 py-1 font-semibold text-white hover:bg-[#173b2c]">
+                            + Buka Toko / Daftar Mitra
+                        </a>
                     @endif
                     @if (auth()->user()->isPlatformAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="rounded-lg border border-amber-200 bg-[#FFF1D9] px-3 py-1 font-semibold text-[#B45309] hover:bg-amber-100">
@@ -172,6 +176,7 @@
                 <a href="{{ route('home') }}" class="hover:text-[#1F4D3A]">Beranda</a>
                 <a href="{{ route('stores.index') }}" class="hover:text-[#1F4D3A]">Temukan Toko</a>
                 <a href="{{ route('customer.catalog.all') }}" class="hover:text-[#1F4D3A]">Katalog Alat</a>
+                <a href="{{ route('partner.create') }}" class="font-semibold text-[#1F4D3A] hover:underline">Buka Toko</a>
             </div>
         </div>
     </footer>

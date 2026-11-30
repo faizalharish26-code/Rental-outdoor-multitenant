@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\AdminAuditLogController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminIntegrationController;
+use App\Http\Controllers\AdminPayoutController;
 use App\Http\Controllers\AdminTenantController;
 use App\Http\Controllers\CustomerCatalogController;
 use App\Http\Controllers\CustomerOrderController;
@@ -9,6 +11,7 @@ use App\Http\Controllers\CustomerPaymentController;
 use App\Http\Controllers\CustomerTenantController;
 use App\Http\Controllers\DisputeController;
 use App\Http\Controllers\GlobalCatalogController;
+use App\Http\Controllers\PartnerRegistrationController;
 use App\Http\Controllers\RentalCartController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\TenantCategoryController;
@@ -92,6 +95,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/orders/{order}/payment', [CustomerPaymentController::class, 'show'])->name('payments.show');
     Route::post('/orders/{order}/payment/simulate', [CustomerPaymentController::class, 'simulate'])->name('payments.simulate');
 
+    // Pendaftaran Mitra Toko (Self-Service Onboarding -> pending)
+    Route::get('/mitra/daftar', [PartnerRegistrationController::class, 'create'])->name('partner.create');
+    Route::post('/mitra/daftar', [PartnerRegistrationController::class, 'store'])->name('partner.store');
+
     // Route Super Admin / Platform Admin
     Route::prefix('admin')
         ->name('admin.')
@@ -113,6 +120,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             Route::patch('/tenants/{tenant:slug}/status', [AdminTenantController::class, 'updateStatus'])
                 ->name('tenants.status');
+
+            Route::get('/payouts', [AdminPayoutController::class, 'index'])
+                ->name('payouts.index');
+
+            Route::patch('/payouts/{payout}/status', [AdminPayoutController::class, 'updateStatus'])
+                ->name('payouts.status');
+
+            Route::get('/integrations', AdminIntegrationController::class)
+                ->name('integrations.index');
 
             Route::get('/audit-logs', [AdminAuditLogController::class, 'index'])
                 ->name('audit-logs.index');
