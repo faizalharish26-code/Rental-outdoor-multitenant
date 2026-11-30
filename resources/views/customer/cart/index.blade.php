@@ -1,4 +1,4 @@
-<x-layouts::app :title="'Keranjang Sewa'">
+<x-customer title="Keranjang Sewa — RentalOutdoor">
     <main class="mx-auto max-w-5xl space-y-6 p-4 sm:p-8">
         <header class="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -97,4 +97,4 @@
             </section>
         @endif
     </main>
-</x-layouts::app>
+</x-customer>

@@ -117,89 +117,81 @@
                         >
                             Keuangan &amp; Pencairan
                         </flux:sidebar.item>
+
+                        <flux:sidebar.item
+                            icon="arrow-uturn-left"
+                            :href="route('home')"
+                        >
+                            Kembali ke Beranda
+                        </flux:sidebar.item>
+                    @elseif (auth()->user()?->isPlatformAdmin())
+                        <flux:sidebar.item
+                            icon="shield-check"
+                            :href="route('admin.dashboard')"
+                            :current="request()->routeIs('admin.dashboard')"
+                            wire:navigate
+                        >
+                            Ringkasan Platform
+                        </flux:sidebar.item>
+
+                        <flux:sidebar.item
+                            icon="building-office-2"
+                            :href="route('admin.tenants.index')"
+                            :current="request()->routeIs('admin.tenants.*')"
+                            wire:navigate
+                        >
+                            Daftar Tenant
+                        </flux:sidebar.item>
+
+                        <flux:sidebar.item
+                            icon="banknotes"
+                            :href="route('admin.payouts.index')"
+                            :current="request()->routeIs('admin.payouts.*')"
+                            wire:navigate
+                        >
+                            Pencairan Dana
+                        </flux:sidebar.item>
+
+                        <flux:sidebar.item
+                            icon="signal"
+                            :href="route('admin.integrations.index')"
+                            :current="request()->routeIs('admin.integrations.*')"
+                            wire:navigate
+                        >
+                            Status Integrasi
+                        </flux:sidebar.item>
+
+                        <flux:sidebar.item
+                            icon="document-magnifying-glass"
+                            :href="route('admin.audit-logs.index')"
+                            :current="request()->routeIs('admin.audit-logs.*')"
+                            wire:navigate
+                        >
+                            Log Audit
+                        </flux:sidebar.item>
+
+                        <flux:sidebar.item
+                            icon="arrow-uturn-left"
+                            :href="route('home')"
+                        >
+                            Kembali ke Beranda
+                        </flux:sidebar.item>
                     @else
                         <flux:sidebar.item
-                            icon="home"
-                            :href="route('dashboard')"
-                            :current="request()->routeIs('dashboard')"
-                            wire:navigate
+                            icon="arrow-uturn-left"
+                            :href="route('home')"
                         >
-                            Dashboard
+                            Kembali ke Beranda
                         </flux:sidebar.item>
 
                         <flux:sidebar.item
-                            icon="shopping-cart"
-                            :href="route('rental.cart.index')"
-                            :current="request()->routeIs('rental.cart.*')"
+                            icon="cog"
+                            :href="route('profile.edit')"
+                            :current="request()->routeIs('profile.edit', 'user-password.edit', 'appearance.edit')"
                             wire:navigate
                         >
-                            Keranjang Sewa
+                            Pengaturan Akun
                         </flux:sidebar.item>
-
-                        <flux:sidebar.item
-                            icon="clipboard-document-list"
-                            :href="route('customer.orders.index')"
-                            :current="request()->routeIs('customer.orders.*')"
-                            wire:navigate
-                        >
-                            Pesanan Saya
-                        </flux:sidebar.item>
-
-                        <flux:sidebar.item
-                            icon="building-storefront"
-                            :href="route('partner.create')"
-                            :current="request()->routeIs('partner.*')"
-                            wire:navigate
-                        >
-                            Buka Toko / Mitra
-                        </flux:sidebar.item>
-
-                        @if (auth()->user()?->isPlatformAdmin())
-                            <flux:sidebar.item
-                                icon="shield-check"
-                                :href="route('admin.dashboard')"
-                                :current="request()->routeIs('admin.dashboard')"
-                                wire:navigate
-                            >
-                                Ringkasan Platform
-                            </flux:sidebar.item>
-
-                            <flux:sidebar.item
-                                icon="building-office-2"
-                                :href="route('admin.tenants.index')"
-                                :current="request()->routeIs('admin.tenants.*')"
-                                wire:navigate
-                            >
-                                Daftar Tenant
-                            </flux:sidebar.item>
-
-                            <flux:sidebar.item
-                                icon="banknotes"
-                                :href="route('admin.payouts.index')"
-                                :current="request()->routeIs('admin.payouts.*')"
-                                wire:navigate
-                            >
-                                Pencairan Dana
-                            </flux:sidebar.item>
-
-                            <flux:sidebar.item
-                                icon="signal"
-                                :href="route('admin.integrations.index')"
-                                :current="request()->routeIs('admin.integrations.*')"
-                                wire:navigate
-                            >
-                                Status Integrasi
-                            </flux:sidebar.item>
-
-                            <flux:sidebar.item
-                                icon="document-magnifying-glass"
-                                :href="route('admin.audit-logs.index')"
-                                :current="request()->routeIs('admin.audit-logs.*')"
-                                wire:navigate
-                            >
-                                Log Audit
-                            </flux:sidebar.item>
-                        @endif
                     @endif
                 </flux:sidebar.group>
             </flux:sidebar.nav>

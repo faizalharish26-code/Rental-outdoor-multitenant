@@ -1,4 +1,4 @@
-<x-layouts::app title="Daftar Jadi Mitra Toko">
+<x-customer title="Daftar Jadi Mitra Toko — RentalOutdoor">
     <main class="mx-auto max-w-3xl space-y-6 p-4 sm:p-8">
         <header>
             <p class="text-xs font-bold uppercase tracking-wider text-[#B45309]">
@@ -137,4 +137,4 @@
             </form>
         @endif
     </main>
-</x-layouts::app>
+</x-customer>

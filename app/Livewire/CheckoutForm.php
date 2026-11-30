@@ -15,8 +15,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 
+#[Layout('layouts.customer')]
 class CheckoutForm extends Component
 {
     public int|string|null $tenant_id = null;

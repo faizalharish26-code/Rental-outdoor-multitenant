@@ -1,4 +1,4 @@
-<x-layouts::app :title="'Detail Pesanan — ' . $order->order_number">
+<x-customer :title="'Detail Pesanan — ' . $order->order_number">
     <main class="mx-auto max-w-5xl space-y-6 p-4 sm:p-8">
         <a
             href="{{ route('customer.orders.index') }}"
@@ -127,4 +127,4 @@
             </section>
         @endif
     </main>
-</x-layouts::app>
+</x-customer>

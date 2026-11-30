@@ -1,4 +1,4 @@
-<x-layouts::app :title="'Pembayaran DP'">
+<x-customer title="Pembayaran DP — RentalOutdoor">
     <div class="mx-auto max-w-4xl space-y-6 p-4 sm:p-8">
         <header class="space-y-2">
             <p class="text-sm font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-300">{{ $order->tenant->name }}</p>
@@ -75,4 +75,4 @@
             </ul>
         </section>
     </div>
-</x-layouts::app>
+</x-customer>

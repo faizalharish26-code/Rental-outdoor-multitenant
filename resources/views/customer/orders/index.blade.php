@@ -1,4 +1,4 @@
-<x-layouts::app :title="'Pesanan Saya'">
+<x-customer title="Pesanan Saya — RentalOutdoor">
     <div class="mx-auto max-w-6xl space-y-6 p-4 sm:p-8">
         <header class="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -109,4 +109,4 @@
             {{ $orders->links() }}
         @endif
     </div>
-</x-layouts::app>
+</x-customer>

@@ -1,4 +1,4 @@
-<x-layouts::app :title="'Beri Ulasan — ' . $order->order_number">
+<x-customer :title="'Beri Ulasan — ' . $order->order_number">
     <main class="mx-auto max-w-3xl space-y-6 p-4 sm:p-8">
         <a href="{{ route('customer.orders.show', $order) }}" class="inline-flex items-center text-sm font-semibold text-[#1F4D3A] hover:underline">
             &larr; Kembali ke Detail Pesanan
@@ -59,4 +59,4 @@
             </div>
         </form>
     </main>
-</x-layouts::app>
+</x-customer>
