@@ -16,9 +16,16 @@
                 : (auth()->user()?->isPlatformAdmin() ? route('admin.dashboard') : route('home'));
 
             $user = auth()->user();
-            $managedTenant = $user
-                ? $user->tenantStaff()->where('is_active', true)->with('tenant')->first()?->tenant
-                : null;
+            $managedTenants = $user
+                ? $user->tenantStaff()
+                    ->where('is_active', true)
+                    ->whereHas('tenant', fn ($q) => $q->where('status', 'active'))
+                    ->with('tenant')
+                    ->get()
+                    ->pluck('tenant')
+                    ->filter()
+                : collect();
+            $managedTenant = $managedTenants->first();
         @endphp
 
         <flux:sidebar
@@ -292,11 +299,11 @@
                             <flux:menu.item :href="route('customer.orders.index')" icon="clipboard-document-list">
                                 Pesanan Saya
                             </flux:menu.item>
-                            @if ($managedTenant)
-                                <flux:menu.item :href="route('tenant.dashboard', $managedTenant)" icon="building-storefront" wire:navigate>
-                                    Admin Toko · {{ $managedTenant->name }}
+                            @foreach ($managedTenants as $mt)
+                                <flux:menu.item :href="route('tenant.dashboard', $mt)" icon="building-storefront" wire:navigate>
+                                    Admin Toko &middot; {{ $mt->name }}
                                 </flux:menu.item>
-                            @endif
+                            @endforeach
                             @if (auth()->user()->isPlatformAdmin())
                                 <flux:menu.item :href="route('admin.dashboard')" icon="shield-check" wire:navigate>
                                     Panel Super Admin

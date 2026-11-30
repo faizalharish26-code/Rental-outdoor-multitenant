@@ -6,6 +6,10 @@
             ->map(fn ($rows) => (int) $rows->sum('quantity'));
         $totalCartUnits = (int) $cartQuantitiesByProduct->sum();
         $conflict = session('cart_tenant_conflict');
+        $isSuperAdmin = auth()->check() && auth()->user()->isPlatformAdmin();
+        $managedTenantIds = auth()->check()
+            ? auth()->user()->tenantStaff()->where('is_active', true)->pluck('tenant_id')->map(fn ($id) => (int) $id)->all()
+            : [];
     @endphp
 
     <section class="border-b border-[#E4DDD2] bg-[#FAF8F4] py-12 sm:py-14">
@@ -154,25 +158,38 @@
                                         Detail
                                     </a>
                                     @auth
-                                        <form method="POST" action="{{ route('rental.cart.add', $product) }}" class="flex-1">
-                                            @csrf
-                                            <input type="hidden" name="quantity" value="1">
-                                            <button
-                                                type="submit"
-                                                @disabled($readyUnits < 1 || $reachedMaxStock)
-                                                class="w-full cursor-pointer rounded-[4px] bg-[#2B3E2F] px-3 py-2 text-center text-xs font-medium text-white transition-colors hover:bg-[#1F2E22] disabled:cursor-not-allowed disabled:bg-[#E4DDD2] disabled:text-[#9D968A]"
+                                        @if (in_array((int) $product->tenant_id, $managedTenantIds, true))
+                                            <a
+                                                href="{{ route('tenant.products.edit', [$product->tenant, $product]) }}"
+                                                class="flex-1 rounded-[4px] border border-[#2B3E2F] bg-[#FAF8F4] px-3 py-2 text-center text-xs font-medium text-[#2B3E2F] transition-colors hover:bg-[#2B3E2F] hover:text-white"
                                             >
-                                                @if ($readyUnits < 1)
-                                                    Stok penuh
-                                                @elseif ($reachedMaxStock)
-                                                    Maksimal ({{ $qtyInCart }}/{{ $readyUnits }})
-                                                @elseif ($qtyInCart > 0)
-                                                    + Tambah lagi
-                                                @else
-                                                    + Keranjang
-                                                @endif
-                                            </button>
-                                        </form>
+                                                Kelola produk
+                                            </a>
+                                        @elseif ($isSuperAdmin)
+                                            <span class="flex-1 rounded-[4px] border border-[#E4DDD2] bg-[#FAF8F4] px-3 py-2 text-center text-xs text-[#9D968A]">
+                                                Mode pengawas
+                                            </span>
+                                        @else
+                                            <form method="POST" action="{{ route('rental.cart.add', $product) }}" class="flex-1">
+                                                @csrf
+                                                <input type="hidden" name="quantity" value="1">
+                                                <button
+                                                    type="submit"
+                                                    @disabled($readyUnits < 1 || $reachedMaxStock)
+                                                    class="w-full cursor-pointer rounded-[4px] bg-[#2B3E2F] px-3 py-2 text-center text-xs font-medium text-white transition-colors hover:bg-[#1F2E22] disabled:cursor-not-allowed disabled:bg-[#E4DDD2] disabled:text-[#9D968A]"
+                                                >
+                                                    @if ($readyUnits < 1)
+                                                        Stok penuh
+                                                    @elseif ($reachedMaxStock)
+                                                        Maksimal ({{ $qtyInCart }}/{{ $readyUnits }})
+                                                    @elseif ($qtyInCart > 0)
+                                                        + Tambah lagi
+                                                    @else
+                                                        + Keranjang
+                                                    @endif
+                                                </button>
+                                            </form>
+                                        @endif
                                     @else
                                         <a
                                             href="{{ route('login') }}"

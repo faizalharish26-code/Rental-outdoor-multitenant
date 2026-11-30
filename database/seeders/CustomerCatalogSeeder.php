@@ -13,31 +13,36 @@ class CustomerCatalogSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Buat User Pemilik Tenant jika belum ada
         $owner = User::firstOrCreate(
             ['email' => 'owner@rental.test'],
             [
-                'name' => 'Pemilik Rental',
+                'name' => 'Pemilik Rental Banyuwangi',
                 'email_verified_at' => now(),
                 'password' => bcrypt('password'),
             ]
         );
 
-        // 2. Buat Tenant A & Tenant B
-        $tenantA = Tenant::firstOrCreate(
-            ['slug' => 'eiger-adventure-rental'],
+        // Toko Rental Nyata di Banyuwangi: Oryzaes & Minev Outdoor
+        $tenantA = Tenant::updateOrCreate(
+            ['slug' => 'oryzaes-rental-banyuwangi'],
             [
-                'name' => 'Eiger Adventure Rental',
-                'address' => 'Jl. Merdeka No. 45, Bandung',
+                'name' => 'Oryzaes Rental Tenda Banyuwangi',
+                'description' => 'Penyewaan tenda camping dan perlengkapan mendaki lengkap di kawasan Giri, Banyuwangi.',
+                'address' => 'Perum Villa Bukit Mas Blok O-30, Kec. Giri, Kabupaten Banyuwangi, Jawa Timur',
+                'banner' => 'https://images.unsplash.com/photo-1445308394109-4ec2920981b1?auto=format&fit=crop&w=1200&q=80',
+                'operational_hours' => ['open' => '08:00', 'close' => '21:00'],
                 'status' => 'active',
             ]
         );
 
-        $tenantB = Tenant::firstOrCreate(
-            ['slug' => 'consina-outdoor-store'],
+        $tenantB = Tenant::updateOrCreate(
+            ['slug' => 'minev-outdoor-kalipuro'],
             [
-                'name' => 'Consina Outdoor Store',
-                'address' => 'Jl. Malioboro No. 12, Yogyakarta',
+                'name' => 'Minev Outdoor Kalipuro',
+                'description' => 'Toko rental alat outdoor strategis di jalur utara Banyuwangi menuju Kawah Ijen dan Baluran.',
+                'address' => 'Jl. Anggur Gg. 1, Klatak, Kec. Kalipuro, Kabupaten Banyuwangi, Jawa Timur',
+                'banner' => 'https://images.unsplash.com/photo-1487730116645-74489c95b41b?auto=format&fit=crop&w=1200&q=80',
+                'operational_hours' => ['open' => '08:00', 'close' => '21:00'],
                 'status' => 'active',
             ]
         );
@@ -47,7 +52,6 @@ class CustomerCatalogSeeder extends Seeder
             ['role' => 'owner', 'is_active' => true]
         );
 
-        // 3. Buat Kategori untuk Tenant A
         $catTendaA = Category::firstOrCreate(
             ['tenant_id' => $tenantA->id, 'slug' => 'tenda-camping'],
             ['name' => 'Tenda Camping']
@@ -57,22 +61,24 @@ class CustomerCatalogSeeder extends Seeder
             ['name' => 'Tas Carrier']
         );
 
-        // 4. Buat Kategori untuk Tenant B
         $catTendaB = Category::firstOrCreate(
             ['tenant_id' => $tenantB->id, 'slug' => 'tenda-dome'],
             ['name' => 'Tenda Dome']
         );
+        $catTidurB = Category::firstOrCreate(
+            ['tenant_id' => $tenantB->id, 'slug' => 'perlengkapan-tidur'],
+            ['name' => 'Perlengkapan Tidur']
+        );
 
-        // 5. Buat Produk & Unit Inventaris untuk Tenant A & B
         $seededProducts = [
             Product::firstOrCreate(
-                ['tenant_id' => $tenantA->id, 'slug' => 'tenda-eiger-tent-4-person'],
+                ['tenant_id' => $tenantA->id, 'slug' => 'tenda-eiger-4-orang'],
                 [
                     'category_id' => $catTendaA->id,
                     'name' => 'Tenda Eiger 4 Orang',
-                    'rental_price_per_day' => 75000,
+                    'rental_price_per_day' => 65000,
                     'is_available' => true,
-                    'description' => 'Tenda double layer anti badai, kapasitas 4-5 orang, kokoh di cuaca ekstrem.',
+                    'description' => 'Tenda double layer anti badai, kapasitas 4–5 orang, kokoh di cuaca ekstrem pegunungan.',
                 ]
             ),
             Product::firstOrCreate(
@@ -80,9 +86,9 @@ class CustomerCatalogSeeder extends Seeder
                 [
                     'category_id' => $catTasA->id,
                     'name' => 'Carrier Eiger 60 Liter',
-                    'rental_price_per_day' => 45000,
+                    'rental_price_per_day' => 40000,
                     'is_available' => true,
-                    'description' => 'Tas carrier nyaman dengan sirkulasi punggung yang baik untuk pendakian 3-4 hari.',
+                    'description' => 'Tas carrier nyaman dengan sirkulasi punggung baik untuk pendakian 3–4 hari.',
                 ]
             ),
             Product::firstOrCreate(
@@ -90,9 +96,19 @@ class CustomerCatalogSeeder extends Seeder
                 [
                     'category_id' => $catTendaB->id,
                     'name' => 'Tenda Consina Magnum 4',
-                    'rental_price_per_day' => 70000,
+                    'rental_price_per_day' => 60000,
                     'is_available' => true,
-                    'description' => 'Tenda ringan berkualitas tinggi dari Consina untuk petualangan outdoor.',
+                    'description' => 'Tenda ringan berkualitas tinggi dari Consina, cocok untuk camping dan pendakian Ijen.',
+                ]
+            ),
+            Product::firstOrCreate(
+                ['tenant_id' => $tenantB->id, 'slug' => 'sleeping-bag-matras-camping'],
+                [
+                    'category_id' => $catTidurB->id,
+                    'name' => 'Sleeping Bag & Matras Camping',
+                    'rental_price_per_day' => 18000,
+                    'is_available' => true,
+                    'description' => 'Paket sleeping bag polar tebal plus matras spon untuk kenyamanan tidur di alam.',
                 ]
             ),
         ];

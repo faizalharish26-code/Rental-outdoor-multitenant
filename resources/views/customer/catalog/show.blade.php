@@ -22,6 +22,9 @@
         $openHours = is_array($tenant->operational_hours) && ! empty($tenant->operational_hours['open'])
             ? $tenant->operational_hours['open'].' – '.($tenant->operational_hours['close'] ?? '21:00')
             : '08:00 – 21:00';
+
+        $isOwnStore = auth()->check() && auth()->user()->managesTenant($tenant);
+        $isSuperAdmin = auth()->check() && auth()->user()->isPlatformAdmin();
     @endphp
 
     <div class="bg-white py-10 sm:py-14">
@@ -165,44 +168,66 @@
                         @endif
 
                         @auth
-                            <div class="flex flex-col gap-2.5">
-                                <form action="{{ route('rental.cart.add', $product) }}" method="POST">
-                                    @csrf
-                                    <input type="hidden" name="quantity" value="1">
-                                    <input type="hidden" name="redirect_to" value="checkout">
-                                    @if (session('cart_tenant_conflict'))
-                                        <input type="hidden" name="replace_tenant_cart" value="1">
-                                    @endif
-                                    <button
-                                        type="submit"
-                                        @disabled($readyUnits < 1)
-                                        class="w-full cursor-pointer rounded-[4px] bg-[#2B3E2F] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#1F2E22] disabled:cursor-not-allowed disabled:bg-[#E4DDD2] disabled:text-[#9D968A]"
-                                    >
-                                        Sewa sekarang
-                                    </button>
-                                </form>
-
-                                <form action="{{ route('rental.cart.add', $product) }}" method="POST">
-                                    @csrf
-                                    <input type="hidden" name="quantity" value="1">
-                                    @if (session('cart_tenant_conflict'))
-                                        <input type="hidden" name="replace_tenant_cart" value="1">
-                                    @endif
-                                    <button
-                                        type="submit"
-                                        @disabled($readyUnits < 1 || ($reachedMaxStock && ! session('cart_tenant_conflict')))
-                                        class="w-full cursor-pointer rounded-[4px] border border-[#2B3E2F] bg-white px-5 py-3 text-sm font-medium text-[#2B3E2F] transition-colors hover:bg-[#FAF8F4] disabled:cursor-not-allowed disabled:border-[#E4DDD2] disabled:text-[#9D968A]"
-                                    >
+                            @if ($isOwnStore)
+                                <p class="text-xs leading-relaxed text-[#66625A]">
+                                    Ini adalah perlengkapan milik toko Anda sendiri. Pemilik atau staf toko tidak dapat menyewa dari tokonya sendiri.
+                                </p>
+                                <a
+                                    href="{{ route('tenant.products.edit', [$tenant, $product]) }}"
+                                    class="mt-3 block w-full rounded-[4px] bg-[#2B3E2F] px-5 py-3 text-center text-sm font-medium text-white hover:bg-[#1F2E22]"
+                                >
+                                    Kelola produk di panel toko &rarr;
+                                </a>
+                            @elseif ($isSuperAdmin)
+                                <p class="text-xs leading-relaxed text-[#66625A]">
+                                    Akun Super Admin khusus untuk pengawasan platform dan tidak dapat melakukan penyewaan.
+                                </p>
+                                <a
+                                    href="{{ route('admin.dashboard') }}"
+                                    class="mt-3 block w-full rounded-[4px] border border-[#9A4A28] bg-white px-5 py-2.5 text-center text-sm font-medium text-[#9A4A28] hover:bg-[#FDF6EE]"
+                                >
+                                    Buka Panel Super Admin &rarr;
+                                </a>
+                            @else
+                                <div class="flex flex-col gap-2.5">
+                                    <form action="{{ route('rental.cart.add', $product) }}" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="quantity" value="1">
+                                        <input type="hidden" name="redirect_to" value="checkout">
                                         @if (session('cart_tenant_conflict'))
-                                            Ganti toko &amp; masukkan keranjang
-                                        @elseif ($reachedMaxStock)
-                                            Maksimal stok di keranjang ({{ $qtyInCart }}/{{ $readyUnits }})
-                                        @else
-                                            + Masukkan ke keranjang
+                                            <input type="hidden" name="replace_tenant_cart" value="1">
                                         @endif
-                                    </button>
-                                </form>
-                            </div>
+                                        <button
+                                            type="submit"
+                                            @disabled($readyUnits < 1)
+                                            class="w-full cursor-pointer rounded-[4px] bg-[#2B3E2F] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#1F2E22] disabled:cursor-not-allowed disabled:bg-[#E4DDD2] disabled:text-[#9D968A]"
+                                        >
+                                            Sewa sekarang
+                                        </button>
+                                    </form>
+
+                                    <form action="{{ route('rental.cart.add', $product) }}" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="quantity" value="1">
+                                        @if (session('cart_tenant_conflict'))
+                                            <input type="hidden" name="replace_tenant_cart" value="1">
+                                        @endif
+                                        <button
+                                            type="submit"
+                                            @disabled($readyUnits < 1 || ($reachedMaxStock && ! session('cart_tenant_conflict')))
+                                            class="w-full cursor-pointer rounded-[4px] border border-[#2B3E2F] bg-white px-5 py-3 text-sm font-medium text-[#2B3E2F] transition-colors hover:bg-[#FAF8F4] disabled:cursor-not-allowed disabled:border-[#E4DDD2] disabled:text-[#9D968A]"
+                                        >
+                                            @if (session('cart_tenant_conflict'))
+                                                Ganti toko &amp; masukkan keranjang
+                                            @elseif ($reachedMaxStock)
+                                                Maksimal stok di keranjang ({{ $qtyInCart }}/{{ $readyUnits }})
+                                            @else
+                                                + Masukkan ke keranjang
+                                            @endif
+                                        </button>
+                                    </form>
+                                </div>
+                            @endif
                         @else
                             <div class="flex flex-col gap-2.5">
                                 <a href="{{ route('login') }}" class="w-full rounded-[4px] bg-[#2B3E2F] px-5 py-3 text-center text-sm font-medium text-white hover:bg-[#1F2E22]">

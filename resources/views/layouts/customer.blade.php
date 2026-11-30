@@ -14,9 +14,14 @@
 <body class="flex min-h-screen flex-col bg-[#FAF8F4] font-sans text-[#1C1B18] antialiased selection:bg-[#2B3E2F] selection:text-white">
     @php
         $user = auth()->user();
-        $managedMembership = $user
-            ? $user->tenantStaff()->where('is_active', true)->with('tenant')->first()
-            : null;
+        $managedMemberships = $user
+            ? $user->tenantStaff()
+                ->where('is_active', true)
+                ->whereHas('tenant', fn ($q) => $q->where('status', 'active'))
+                ->with('tenant')
+                ->get()
+            : collect();
+        $managedMembership = $managedMemberships->first();
         $managedTenant = $managedMembership?->tenant;
         $cartCount = (int) collect(session('rental_cart.items', []))
             ->sum(fn ($item) => (int) ($item['quantity'] ?? 1));
@@ -64,29 +69,40 @@
                     Katalog Alat
                 </a>
                 @auth
-                    <a
-                        href="{{ route('customer.orders.index') }}"
-                        class="transition-colors {{ request()->routeIs('customer.orders.*', 'payments.*', 'customer.reviews.*', 'customer.disputes.*') ? 'font-medium text-[#1C1B18] underline decoration-[#2B3E2F] decoration-1 underline-offset-[6px]' : 'text-[#66625A] hover:text-[#1C1B18]' }}"
-                    >
-                        Pesanan
-                    </a>
+                    @if (! $user->isPlatformAdmin())
+                        <a
+                            href="{{ route('customer.orders.index') }}"
+                            class="transition-colors {{ request()->routeIs('customer.orders.*', 'payments.*', 'customer.reviews.*', 'customer.disputes.*') ? 'font-medium text-[#1C1B18] underline decoration-[#2B3E2F] decoration-1 underline-offset-[6px]' : 'text-[#66625A] hover:text-[#1C1B18]' }}"
+                        >
+                            Pesanan
+                        </a>
+                    @endif
                 @endauth
             </nav>
 
             {{-- Aksi Kanan Minimalis --}}
             <div class="flex items-center gap-5 text-[14px]">
                 @auth
-                    <a
-                        href="{{ route('rental.cart.index') }}"
-                        class="flex items-center gap-1.5 text-[#1C1B18] transition-colors hover:text-[#2B3E2F]"
-                    >
-                        <span>Keranjang</span>
-                        @if ($cartCount > 0)
-                            <span class="font-medium tabular-nums text-[#9A4A28]">({{ $cartCount }})</span>
-                        @else
-                            <span class="tabular-nums text-[#66625A]">(0)</span>
-                        @endif
-                    </a>
+                    @if ($user->isPlatformAdmin())
+                        <a
+                            href="{{ route('admin.dashboard') }}"
+                            class="text-xs font-medium text-[#9A4A28] transition-colors hover:underline"
+                        >
+                            Panel Super Admin &rarr;
+                        </a>
+                    @else
+                        <a
+                            href="{{ route('rental.cart.index') }}"
+                            class="flex items-center gap-1.5 text-[#1C1B18] transition-colors hover:text-[#2B3E2F]"
+                        >
+                            <span>Keranjang</span>
+                            @if ($cartCount > 0)
+                                <span class="font-medium tabular-nums text-[#9A4A28]">({{ $cartCount }})</span>
+                            @else
+                                <span class="tabular-nums text-[#66625A]">(0)</span>
+                            @endif
+                        </a>
+                    @endif
 
                     <div class="relative" id="user-menu-wrapper">
                         <button
@@ -142,26 +158,32 @@
                                 <a href="{{ route('customer.catalog.all') }}" class="block px-4 py-2 text-sm text-[#1C1B18] hover:bg-[#FAF8F4]">Katalog Alat</a>
                             </div>
 
-                            <div class="py-1.5">
-                                <a href="{{ route('customer.orders.index') }}" class="block px-4 py-2 text-sm text-[#1C1B18] hover:bg-[#FAF8F4]">
-                                    Pesanan Saya
-                                </a>
-                                <a href="{{ route('rental.cart.index') }}" class="flex items-center justify-between px-4 py-2 text-sm text-[#1C1B18] hover:bg-[#FAF8F4]">
-                                    <span>Keranjang Sewa</span>
-                                    <span class="text-xs tabular-nums text-[#66625A]">{{ $cartCount }}</span>
-                                </a>
-                                @if ($cartCount > 0)
-                                    <a href="{{ route('checkout') }}" class="mx-3 my-1.5 block rounded-[4px] bg-[#2B3E2F] px-3 py-2 text-center text-xs font-medium text-white hover:bg-[#1F2E22]">
-                                        Lanjut ke Checkout
+                            @if (! $user->isPlatformAdmin())
+                                <div class="py-1.5">
+                                    <a href="{{ route('customer.orders.index') }}" class="block px-4 py-2 text-sm text-[#1C1B18] hover:bg-[#FAF8F4]">
+                                        Pesanan Saya
                                     </a>
-                                @endif
-                            </div>
+                                    <a href="{{ route('rental.cart.index') }}" class="flex items-center justify-between px-4 py-2 text-sm text-[#1C1B18] hover:bg-[#FAF8F4]">
+                                        <span>Keranjang Sewa</span>
+                                        <span class="text-xs tabular-nums text-[#66625A]">{{ $cartCount }}</span>
+                                    </a>
+                                    @if ($cartCount > 0)
+                                        <a href="{{ route('checkout') }}" class="mx-3 my-1.5 block rounded-[4px] bg-[#2B3E2F] px-3 py-2 text-center text-xs font-medium text-white hover:bg-[#1F2E22]">
+                                            Lanjut ke Checkout
+                                        </a>
+                                    @endif
+                                </div>
+                            @endif
 
                             <div class="border-t border-[#E4DDD2] py-1.5">
-                                @if ($managedTenant)
-                                    <a href="{{ route('tenant.dashboard', $managedTenant) }}" class="block px-4 py-2 text-sm font-medium text-[#2B3E2F] hover:bg-[#FAF8F4]">
-                                        Kelola {{ $managedTenant->name }} &rarr;
-                                    </a>
+                                @if ($managedMemberships->isNotEmpty())
+                                    @foreach ($managedMemberships as $membership)
+                                        @if ($membership->tenant)
+                                            <a href="{{ route('tenant.dashboard', $membership->tenant) }}" class="block px-4 py-2 text-sm font-medium text-[#2B3E2F] hover:bg-[#FAF8F4]">
+                                                Kelola {{ $membership->tenant->name }} &rarr;
+                                            </a>
+                                        @endif
+                                    @endforeach
                                 @elseif (! $user->isPlatformAdmin())
                                     <a href="{{ route('partner.create') }}" class="block px-4 py-2 text-sm font-medium text-[#2B3E2F] hover:bg-[#FAF8F4]">
                                         Daftar sebagai mitra toko

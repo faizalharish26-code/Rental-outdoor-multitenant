@@ -266,4 +266,82 @@ class CustomerRentalFlowsTest extends TestCase
             ->get(route('tenant.finance.index', $tenant))
             ->assertForbidden();
     }
+
+    public function test_owner_cannot_rent_from_own_store_and_super_admin_cannot_rent(): void
+    {
+        $superAdmin = User::factory()->create(['is_platform_admin' => true]);
+        $owner = User::factory()->create();
+        $ownTenant = Tenant::factory()->create(['status' => 'active']);
+        $otherTenant = Tenant::factory()->create(['status' => 'active']);
+
+        TenantStaff::create([
+            'tenant_id' => $ownTenant->id,
+            'user_id' => $owner->id,
+            'role' => 'owner',
+            'is_active' => true,
+        ]);
+
+        $ownProduct = Product::factory()->create([
+            'tenant_id' => $ownTenant->id,
+            'is_available' => true,
+            'rental_price_per_day' => 50000,
+        ]);
+        InventoryUnit::create([
+            'tenant_id' => $ownTenant->id,
+            'product_id' => $ownProduct->id,
+            'unit_code' => 'OWN-01',
+            'condition' => 'good',
+            'status' => 'available',
+        ]);
+
+        $otherProduct = Product::factory()->create([
+            'tenant_id' => $otherTenant->id,
+            'is_available' => true,
+            'rental_price_per_day' => 40000,
+        ]);
+        InventoryUnit::create([
+            'tenant_id' => $otherTenant->id,
+            'product_id' => $otherProduct->id,
+            'unit_code' => 'OTH-01',
+            'condition' => 'good',
+            'status' => 'available',
+        ]);
+
+        // 1. Owner diblokir menyewa produk tokonya sendiri (cart & checkout)
+        $this->actingAs($owner)
+            ->post(route('rental.cart.add', $ownProduct), ['quantity' => 1])
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->assertNull(session('rental_cart'));
+
+        Livewire::actingAs($owner)
+            ->test(CheckoutForm::class)
+            ->set('tenant_id', $ownTenant->id)
+            ->set('start_date', now()->addDay()->format('Y-m-d\\TH:i'))
+            ->set('end_date', now()->addDays(2)->format('Y-m-d\\TH:i'))
+            ->set('items', [['product_id' => $ownProduct->id, 'quantity' => 1]])
+            ->call('submitOrder')
+            ->assertHasErrors(['tenant_id']);
+
+        // 2. Owner tetap boleh menyewa dari toko lain
+        $this->actingAs($owner)
+            ->post(route('rental.cart.add', $otherProduct), ['quantity' => 1])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        // 3. Super Admin tidak bisa menyewa dan diarahkan ke panel admin
+        $this->actingAs($superAdmin)
+            ->get(route('rental.cart.index'))
+            ->assertRedirect(route('admin.dashboard'));
+
+        $this->actingAs($superAdmin)
+            ->post(route('rental.cart.add', $otherProduct), ['quantity' => 1])
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        Livewire::actingAs($superAdmin)
+            ->test(CheckoutForm::class)
+            ->assertRedirect(route('admin.dashboard'));
+    }
 }

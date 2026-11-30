@@ -14,8 +14,14 @@ class RentalCartController extends Controller
 {
     private const SESSION_KEY = 'rental_cart';
 
-    public function index(): View
+    public function index(Request $request): View|RedirectResponse
     {
+        if ($request->user()?->isPlatformAdmin()) {
+            return redirect()
+                ->route('admin.dashboard')
+                ->with('success', 'Akun Super Admin khusus untuk pengawasan platform dan tidak menggunakan keranjang sewa.');
+        }
+
         $cart = $this->getCart();
         $productIds = collect($cart['items'])
             ->pluck('product_id')
@@ -73,6 +79,14 @@ class RentalCartController extends Controller
     {
         $product->loadMissing('tenant');
         abort_unless($product->is_available && $product->tenant?->status === 'active', 404);
+
+        if ($request->user()?->isPlatformAdmin()) {
+            return back()->with('error', 'Akun Super Admin khusus pengawasan platform dan tidak dapat melakukan penyewaan.');
+        }
+
+        if ($request->user()?->managesTenant($product->tenant_id)) {
+            return back()->with('error', 'Pemilik atau staf toko tidak dapat menyewa perlengkapan dari tokonya sendiri.');
+        }
 
         $validated = $request->validate([
             'quantity' => ['nullable', 'integer', 'min:1', 'max:30'],

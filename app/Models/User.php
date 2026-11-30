@@ -65,6 +65,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return (bool) $this->is_platform_admin;
     }
 
+    public function managesTenant(int|Tenant $tenant): bool
+    {
+        $tenantId = $tenant instanceof Tenant ? $tenant->id : $tenant;
+
+        return $this->tenantStaff()
+            ->where('tenant_id', $tenantId)
+            ->where('is_active', true)
+            ->exists();
+    }
+
     public function avatarUrl(): ?string
     {
         if (! filled($this->avatar)) {

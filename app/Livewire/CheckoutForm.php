@@ -34,6 +34,12 @@ class CheckoutForm extends Component
 
     public function mount(): void
     {
+        if (Auth::user()?->isPlatformAdmin()) {
+            $this->redirectRoute('admin.dashboard');
+
+            return;
+        }
+
         $defaultStart = now()->addDay()->setTime(9, 0);
         $defaultEnd = $defaultStart->copy()->addDay();
 
@@ -328,6 +334,12 @@ class CheckoutForm extends Component
 
     public function submitOrder(): void
     {
+        if (Auth::user()?->isPlatformAdmin()) {
+            throw ValidationException::withMessages([
+                'tenant_id' => 'Akun Super Admin khusus pengawasan platform dan tidak dapat membuat pesanan penyewaan.',
+            ]);
+        }
+
         if (! app()->environment(['local', 'testing'])) {
             throw ValidationException::withMessages([
                 'payment' => 'Checkout belum tersedia karena gateway pembayaran belum dikonfigurasi.',
@@ -336,6 +348,12 @@ class CheckoutForm extends Component
         $validated = $this->validate();
 
         $tenantId = (int) $validated['tenant_id'];
+
+        if (Auth::user()?->managesTenant($tenantId)) {
+            throw ValidationException::withMessages([
+                'tenant_id' => 'Pemilik atau staf toko tidak dapat menyewa perlengkapan dari tokonya sendiri.',
+            ]);
+        }
         $start = Carbon::parse($validated['start_date']);
         $end = Carbon::parse($validated['end_date']);
         $days = max(1, (int) ceil($start->diffInMinutes($end) / 1440));
