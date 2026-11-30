@@ -165,18 +165,123 @@
         </main>
     </div>
 
-    <footer class="mt-auto border-t border-[#DCE3DB] bg-white py-7">
-        <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-sm text-[#58665E] sm:flex-row sm:px-6 lg:px-8">
-            <div class="flex items-center gap-2.5">
-                <span class="h-3 w-3 rounded-full bg-[#1F4D3A]"></span>
-                <span class="font-bold text-[#1F4D3A]">RentalOutdoor</span>
-                <span>&copy; 2026 Platform Sewa Perlengkapan Outdoor Multi-Tenant.</span>
+    <footer class="mt-auto border-t border-[#173b2c] bg-[#1F4D3A] text-[#D8E9D9]">
+        <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+            <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+                {{-- Kolom 1: Identitas Platform --}}
+                <div class="space-y-4">
+                    <a href="{{ route('home') }}" class="inline-flex items-center gap-3">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-white">
+                            <svg class="h-6 w-6" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M16 5L3 26H29L16 5Z" fill="#79967C" />
+                                <path d="M16 14L9 26H23L16 14Z" fill="#FFFFFF" />
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="block font-display text-lg font-bold leading-none tracking-tight text-white">
+                                RentalOutdoor
+                            </span>
+                            <span class="text-[10px] font-semibold uppercase tracking-wider text-[#B7D0BC]">
+                                Outdoor Rental Hub
+                            </span>
+                        </div>
+                    </a>
+                    <p class="text-sm leading-relaxed text-[#D8E9D9]/90">
+                        Platform penyewaan perlengkapan gunung &amp; camping multi-tenant yang menghubungkan pendaki dengan mitra toko outdoor lokal terverifikasi.
+                    </p>
+                </div>
+
+                {{-- Kolom 2: Untuk Penyewa --}}
+                <div>
+                    <h3 class="font-display text-sm font-bold uppercase tracking-wider text-white">
+                        Untuk Penyewa
+                    </h3>
+                    <ul class="mt-4 space-y-2.5 text-sm">
+                        <li>
+                            <a href="{{ route('home') }}" class="transition-colors hover:text-white">Beranda</a>
+                        </li>
+                        <li>
+                            <a href="{{ route('stores.index') }}" class="transition-colors hover:text-white">Temukan Toko</a>
+                        </li>
+                        <li>
+                            <a href="{{ route('customer.catalog.all') }}" class="transition-colors hover:text-white">Katalog Alat</a>
+                        </li>
+                        <li>
+                            <a href="{{ route('home') }}#cara-sewa" class="transition-colors hover:text-white">Cara Sewa</a>
+                        </li>
+                        <li>
+                            <a href="{{ route('rental.cart.index') }}" class="transition-colors hover:text-white">Keranjang Sewa</a>
+                        </li>
+                        <li>
+                            <a href="{{ route('customer.orders.index') }}" class="transition-colors hover:text-white">Pesanan Saya</a>
+                        </li>
+                    </ul>
+                </div>
+
+                {{-- Kolom 3: Untuk Mitra Toko (Tenant) --}}
+                <div>
+                    <h3 class="font-display text-sm font-bold uppercase tracking-wider text-white">
+                        Untuk Mitra Toko
+                    </h3>
+                    <p class="mt-4 text-sm leading-relaxed text-[#D8E9D9]/90">
+                        Punya usaha rental alat camping? Kelola katalog, unit inventaris, pesanan, dan pencairan dana dalam satu dashboard.
+                    </p>
+                    <div class="mt-4 flex flex-col items-start gap-2.5">
+                        @if ($managedTenant)
+                            <a
+                                href="{{ route('tenant.dashboard', $managedTenant) }}"
+                                class="inline-flex items-center rounded-lg bg-[#E7EFE7] px-4 py-2 text-xs font-bold text-[#1F4D3A] transition-colors hover:bg-white"
+                            >
+                                Buka Panel {{ $managedTenant->name }} &rarr;
+                            </a>
+                        @else
+                            <a
+                                href="{{ route('partner.create') }}"
+                                class="inline-flex items-center rounded-lg bg-[#E7EFE7] px-4 py-2 text-xs font-bold text-[#1F4D3A] transition-colors hover:bg-white"
+                            >
+                                + Daftar Jadi Mitra Toko
+                            </a>
+                        @endif
+
+                        @guest
+                            <a href="{{ route('login') }}" class="text-sm font-medium text-[#D8E9D9] underline-offset-4 hover:text-white hover:underline">
+                                Masuk ke akun mitra
+                            </a>
+                        @endguest
+
+                        @if (auth()->check() && auth()->user()->isPlatformAdmin())
+                            <a href="{{ route('admin.dashboard') }}" class="text-xs font-semibold text-[#FFF1D9] underline-offset-4 hover:underline">
+                                Panel Super Admin Platform
+                            </a>
+                        @endif
+                    </div>
+                </div>
+
+                {{-- Kolom 4: Standar & Jaminan Platform --}}
+                <div>
+                    <h3 class="font-display text-sm font-bold uppercase tracking-wider text-white">
+                        Jaminan Platform
+                    </h3>
+                    <ul class="mt-4 space-y-3 text-sm text-[#D8E9D9]/90">
+                        <li class="flex items-start gap-2.5">
+                            <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#79967C]"></span>
+                            <span>Katalog, stok, dan data pesanan terisolasi aman per mitra toko.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#79967C]"></span>
+                            <span>Reservasi unit fisik tercatat saat ambil &amp; dicek saat kembali.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#79967C]"></span>
+                            <span>Harga sewa harian, deposit jaminan, dan DP 50% transparan.</span>
+                        </li>
+                    </ul>
+                </div>
             </div>
-            <div class="flex items-center gap-6">
-                <a href="{{ route('home') }}" class="hover:text-[#1F4D3A]">Beranda</a>
-                <a href="{{ route('stores.index') }}" class="hover:text-[#1F4D3A]">Temukan Toko</a>
-                <a href="{{ route('customer.catalog.all') }}" class="hover:text-[#1F4D3A]">Katalog Alat</a>
-                <a href="{{ route('partner.create') }}" class="font-semibold text-[#1F4D3A] hover:underline">Buka Toko</a>
+
+            <div class="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/15 pt-6 text-xs text-[#B7D0BC] sm:flex-row">
+                <p>&copy; {{ date('Y') }} RentalOutdoor — Platform Penyewaan Alat Outdoor Multi-Tenant.</p>
+                <p>Dibangun dengan Laravel 13 · Livewire 4 · Multi-Tenant Architecture</p>
             </div>
         </div>
     </footer>
