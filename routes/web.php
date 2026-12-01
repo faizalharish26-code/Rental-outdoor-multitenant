@@ -22,6 +22,7 @@ use App\Http\Controllers\TenantOrderController;
 use App\Http\Controllers\TenantProductController;
 use App\Http\Controllers\TenantProfileController;
 use App\Http\Controllers\TenantStaffController;
+use App\Http\Controllers\TenantStockOpnameController;
 use App\Livewire\CheckoutForm;
 use App\Livewire\StoreDirectory;
 use App\Models\Product;
@@ -239,6 +240,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::put('/commission', [AdminPayoutController::class, 'updateCommission'])
                 ->name('commission.update');
 
+            Route::post('/commission/withdraw', [AdminPayoutController::class, 'withdrawCommission'])
+                ->name('commission.withdraw');
+
             Route::patch('/payouts/{payout}/status', [AdminPayoutController::class, 'updateStatus'])
                 ->name('payouts.status');
 
@@ -319,6 +323,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             Route::get('/inventory', [TenantInventoryController::class, 'index'])
                 ->name('inventory.index');
+
+            Route::get('/stock-opname', [TenantStockOpnameController::class, 'index'])
+                ->name('stock-opname.index');
+
+            Route::get('/stock-opname/create', [TenantStockOpnameController::class, 'create'])
+                ->name('stock-opname.create');
+
+            Route::post('/stock-opname', [TenantStockOpnameController::class, 'store'])
+                ->name('stock-opname.store');
+
+            Route::get('/stock-opname/{stockOpname}', [TenantStockOpnameController::class, 'show'])
+                ->name('stock-opname.show');
 
             Route::get('/inventory/create', [TenantInventoryController::class, 'create'])
                 ->name('inventory.create');

@@ -93,6 +93,15 @@
                         </flux:sidebar.item>
 
                         <flux:sidebar.item
+                            icon="clipboard-document-check"
+                            :href="route('tenant.stock-opname.index', $tenantContext)"
+                            :current="request()->routeIs('tenant.stock-opname.*')"
+                            wire:navigate
+                        >
+                            Stok Opname
+                        </flux:sidebar.item>
+
+                        <flux:sidebar.item
                             icon="building-storefront"
                             :href="route('tenant.profile.edit', $tenantContext)"
                             :current="request()->routeIs('tenant.profile.*')"

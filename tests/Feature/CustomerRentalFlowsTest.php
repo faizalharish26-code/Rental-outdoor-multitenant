@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Review;
+use App\Models\StockOpname;
 use App\Models\Tenant;
 use App\Models\TenantPayout;
 use App\Models\TenantStaff;
@@ -380,5 +381,90 @@ class CustomerRentalFlowsTest extends TestCase
         Livewire::actingAs($superAdmin)
             ->test(CheckoutForm::class)
             ->assertRedirect(route('admin.dashboard'));
+    }
+
+    public function test_owner_can_record_stock_opname_and_requires_note_on_discrepancy(): void
+    {
+        $owner = User::factory()->create();
+        $outsider = User::factory()->create();
+        $tenant = Tenant::factory()->create(['status' => 'active']);
+
+        TenantStaff::create([
+            'tenant_id' => $tenant->id,
+            'user_id' => $owner->id,
+            'role' => 'owner',
+            'is_active' => true,
+        ]);
+
+        $product = Product::factory()->create([
+            'tenant_id' => $tenant->id,
+            'name' => 'Tenda Dome 4 Orang',
+            'is_available' => true,
+        ]);
+
+        InventoryUnit::create([
+            'tenant_id' => $tenant->id,
+            'product_id' => $product->id,
+            'unit_code' => 'TND-OP-01',
+            'condition' => 'good',
+            'status' => 'available',
+        ]);
+        InventoryUnit::create([
+            'tenant_id' => $tenant->id,
+            'product_id' => $product->id,
+            'unit_code' => 'TND-OP-02',
+            'condition' => 'good',
+            'status' => 'available',
+        ]);
+
+        // Non-member blocked
+        $this->actingAs($outsider)
+            ->get(route('tenant.stock-opname.index', $tenant))
+            ->assertForbidden();
+
+        // Owner sees create page
+        $this->actingAs($owner)
+            ->get(route('tenant.stock-opname.create', $tenant))
+            ->assertOk()
+            ->assertSee('Tenda Dome 4 Orang');
+
+        // Discrepancy without note is rejected
+        $this->actingAs($owner)
+            ->post(route('tenant.stock-opname.store', $tenant), [
+                'opname_date' => now()->format('Y-m-d'),
+                'items' => [
+                    $product->id => [
+                        'physical_qty' => 1,
+                        'note' => '',
+                    ],
+                ],
+            ])
+            ->assertSessionHasErrors("items.{$product->id}.note");
+
+        // Discrepancy with note is recorded cleanly
+        $this->actingAs($owner)
+            ->post(route('tenant.stock-opname.store', $tenant), [
+                'opname_date' => now()->format('Y-m-d'),
+                'notes' => 'Audit rutin awal bulan',
+                'items' => [
+                    $product->id => [
+                        'physical_qty' => 1,
+                        'note' => '1 unit masih di bengkel jahit resleting',
+                    ],
+                ],
+            ])
+            ->assertRedirect();
+
+        $opname = StockOpname::query()->where('tenant_id', $tenant->id)->first();
+        $this->assertNotNull($opname);
+        $this->assertSame(1, $opname->total_products);
+        $this->assertSame(1, $opname->total_discrepancy_items);
+        $this->assertSame(-1, $opname->items()->first()->discrepancy);
+
+        $this->actingAs($owner)
+            ->get(route('tenant.stock-opname.show', [$tenant, $opname]))
+            ->assertOk()
+            ->assertSee($opname->reference_code)
+            ->assertSee('1 unit masih di bengkel jahit resleting');
     }
 }

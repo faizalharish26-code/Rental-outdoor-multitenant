@@ -61,6 +61,12 @@ class Tenant extends Model
         return $this->hasMany(Product::class);
     }
 
+    /** @return HasMany<StockOpname, $this> */
+    public function stockOpnames(): HasMany
+    {
+        return $this->hasMany(StockOpname::class);
+    }
+
     /** @return HasMany<Order, $this> */
     public function orders(): HasMany
     {

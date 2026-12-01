@@ -24,8 +24,12 @@ class AdminDashboardController extends Controller
         $productCount = Product::query()->count();
         $orderCount = Order::query()->count();
         $commissionRate = TenantPayout::platformCommissionRate();
-        $completedGrossVolume = (float) Order::query()->where('status', 'completed')->sum('total_amount');
-        $platformCommissionRevenue = round($completedGrossVolume * ($commissionRate / 100), 2);
+        $completedGrossVolume = (float) Order::query()
+            ->where('status', 'completed')
+            ->whereHas('tenant', fn ($q) => $q->where('status', 'active'))
+            ->sum('total_amount');
+        $platformCommissionTotal = round($completedGrossVolume * ($commissionRate / 100), 2);
+        $platformCommissionRevenue = max(0.0, $platformCommissionTotal - TenantPayout::platformCommissionWithdrawnTotal());
 
         $recentTenants = Tenant::query()
             ->withCount(['products', 'orders', 'staff'])

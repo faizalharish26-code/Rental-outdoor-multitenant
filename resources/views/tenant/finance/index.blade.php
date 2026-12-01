@@ -108,7 +108,7 @@
 
             <section class="rounded-[4px] border border-[#E4DDD2] bg-white p-6 shadow-sm">
                 <h2 class="text-lg font-bold text-[#1C1B18]">Ajukan Pencairan Dana</h2>
-                <p class="mt-1 text-sm text-[#66625A]">Minimal pencairan Rp 10.000 dari <strong>Saldo Tersedia</strong>. Dana pesanan baru ditahan di kliring selama {{ $clearingDays }} hari.</p>
+                <p class="mt-1 text-sm text-[#66625A]">Minimal pencairan Rp 10.000 dari <strong>Saldo Tersedia</strong>. Pencairan diproses <strong>otomatis setiap hari pukul 14.00 WIB</strong> (kliring {{ $clearingDays }} hari).</p>
 
                 <form action="{{ route('tenant.finance.payouts.store', $tenant) }}" method="POST" class="mt-4 space-y-4">
                     @csrf
