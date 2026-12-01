@@ -44,9 +44,9 @@
                 <div class="lg:col-span-7">
                     <div class="aspect-[16/10] w-full overflow-hidden rounded-[4px] bg-[#F1ECE3]">
                         <img
-                            src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=1600&q=85"
-                            alt="Perkemahan pagi di lereng pegunungan"
-                            class="h-full w-full object-cover"
+                            src="{{ asset('images/hero-beranda.jpg') }}"
+                            alt="Pendakian puncak Gunung Raung, Banyuwangi"
+                            class="h-full w-full object-cover object-[center_68%]"
                         >
                     </div>
                     <p class="mt-2.5 text-right text-xs text-[#66625A]">

@@ -156,6 +156,9 @@
                     value="{{ old('rental_price_per_day', $product->rental_price_per_day) }}"
                     class="mt-1 min-h-11 w-full rounded-[4px] border border-zinc-300 bg-white px-3 text-zinc-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-700 dark:border-zinc-600 dark:bg-zinc-900 dark:text-white"
                 >
+                <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+                    Tarif sewa alat untuk 1 hari (otomatis dikalikan lama sewa saat checkout).
+                </p>
                 @error('rental_price_per_day')
                     <p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p>
                 @enderror
@@ -173,27 +176,15 @@
                     value="{{ old('replacement_cost', $product->replacement_cost ?? 0) }}"
                     class="mt-1 min-h-11 w-full rounded-[4px] border border-zinc-300 bg-white px-3 text-zinc-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-700 dark:border-zinc-600 dark:bg-zinc-900 dark:text-white"
                 >
+                <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+                    Acuan nilai ganti rugi penuh apabila alat hilang atau rusak total (tidak ditagihkan saat checkout).
+                </p>
                 @error('replacement_cost')
                     <p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p>
                 @enderror
             </div>
 
-            <div>
-                <label for="deposit_fee" class="font-medium">Deposit (Rp)</label>
-                <input
-                    id="deposit_fee"
-                    name="deposit_fee"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    required
-                    value="{{ old('deposit_fee', $product->deposit_fee ?? 0) }}"
-                    class="mt-1 min-h-11 w-full rounded-[4px] border border-zinc-300 bg-white px-3 text-zinc-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-700 dark:border-zinc-600 dark:bg-zinc-900 dark:text-white"
-                >
-                @error('deposit_fee')
-                    <p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p>
-                @enderror
-            </div>
+            <input type="hidden" name="deposit_fee" value="0">
 
             <div>
                 <input type="hidden" name="is_available" value="0">

@@ -31,6 +31,7 @@ class SaveProductRequest extends FormRequest
     {
         $this->merge([
             'slug' => Str::slug((string) $this->input('slug')),
+            'deposit_fee' => $this->input('deposit_fee', 0),
         ]);
     }
 
