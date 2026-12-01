@@ -24,9 +24,9 @@
 
         <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div class="rounded-[4px] border border-[#E4DDD2] bg-[#F1ECE3] p-5 shadow-sm">
-                <p class="text-xs font-semibold uppercase text-[#2B3E2F]">Saldo Tersedia</p>
+                <p class="text-xs font-semibold uppercase text-[#2B3E2F]">Saldo Tersedia (Bersih)</p>
                 <p class="mt-2 text-2xl font-bold tabular-nums text-[#2B3E2F]">Rp {{ number_format($availableBalance, 0, ',', '.') }}</p>
-                <p class="mt-1 text-xs text-[#2B3E2F]/80">Siap dicairkan ke rekening toko</p>
+                <p class="mt-1 text-xs text-[#2B3E2F]/80">Siap dicairkan setelah komisi {{ rtrim(rtrim(number_format($commissionRate, 2, '.', ''), '0'), '.') }}%</p>
             </div>
             <div class="rounded-[4px] border border-[#E4DDD2] bg-[#FDF6EE] p-5 shadow-sm">
                 <p class="text-xs font-semibold uppercase text-[#9A4A28]">Saldo Dalam Kliring</p>
@@ -39,9 +39,9 @@
                 <p class="mt-1 text-xs text-[#66625A]">Total payout diproses &amp; selesai</p>
             </div>
             <div class="rounded-[4px] border border-[#E4DDD2] bg-white p-5 shadow-sm">
-                <p class="text-xs font-semibold uppercase text-[#66625A]">Total Pendapatan (Selesai)</p>
+                <p class="text-xs font-semibold uppercase text-[#66625A]">Pendapatan Kotor (Selesai)</p>
                 <p class="mt-2 text-2xl font-bold tabular-nums text-[#2B3E2F]">Rp {{ number_format($totalGrossRevenue, 0, ',', '.') }}</p>
-                <p class="mt-1 text-xs text-[#66625A]">Akumulasi seluruh sewa selesai</p>
+                <p class="mt-1 text-xs text-[#66625A]">Komisi platform {{ rtrim(rtrim(number_format($commissionRate, 2, '.', ''), '0'), '.') }}%: Rp {{ number_format($platformCommissionAmount, 0, ',', '.') }}</p>
             </div>
         </section>
 

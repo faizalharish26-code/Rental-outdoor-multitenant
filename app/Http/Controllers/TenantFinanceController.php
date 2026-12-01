@@ -55,6 +55,8 @@ class TenantFinanceController extends Controller
             'tenant' => $tenant,
             'clearingDays' => self::CLEARING_DAYS,
             'supportedBanks' => self::SUPPORTED_BANKS,
+            'commissionRate' => $balances['commissionRate'],
+            'platformCommissionAmount' => $balances['platformCommissionAmount'],
             'totalGrossRevenue' => $balances['totalGrossRevenue'],
             'clearingBalance' => $balances['clearingBalance'],
             'totalRequestedOrPaid' => $balances['totalRequestedOrPaid'],
@@ -177,11 +179,13 @@ class TenantFinanceController extends Controller
     }
 
     /**
-     * @return array{totalGrossRevenue: float, clearingBalance: float, totalRequestedOrPaid: float, availableBalance: float}
+     * @return array{commissionRate: float, platformCommissionAmount: float, totalGrossRevenue: float, clearingBalance: float, totalRequestedOrPaid: float, availableBalance: float}
      */
     private function calculateBalances(Tenant $tenant, bool $lock = false): array
     {
         $clearingCutoff = now()->subDays(self::CLEARING_DAYS);
+        $commissionRate = TenantPayout::platformCommissionRate();
+        $netFactor = max(0.0, 1 - ($commissionRate / 100));
 
         $completedQuery = Order::query()
             ->where('tenant_id', $tenant->id)
@@ -214,12 +218,18 @@ class TenantFinanceController extends Controller
         }
 
         $totalGrossRevenue = (float) $completedQuery->sum('total_amount');
-        $settledRevenue = (float) $settledQuery->sum('total_amount');
-        $clearingBalance = (float) $clearingQuery->sum('total_amount');
+        $settledGrossRevenue = (float) $settledQuery->sum('total_amount');
+        $grossClearingBalance = (float) $clearingQuery->sum('total_amount');
         $totalRequestedOrPaid = (float) $payoutQuery->sum('amount');
-        $availableBalance = max(0.0, $settledRevenue - $totalRequestedOrPaid);
+
+        $platformCommissionAmount = round($totalGrossRevenue * ($commissionRate / 100), 2);
+        $netSettledRevenue = round($settledGrossRevenue * $netFactor, 2);
+        $clearingBalance = round($grossClearingBalance * $netFactor, 2);
+        $availableBalance = max(0.0, $netSettledRevenue - $totalRequestedOrPaid);
 
         return [
+            'commissionRate' => $commissionRate,
+            'platformCommissionAmount' => $platformCommissionAmount,
             'totalGrossRevenue' => $totalGrossRevenue,
             'clearingBalance' => $clearingBalance,
             'totalRequestedOrPaid' => $totalRequestedOrPaid,

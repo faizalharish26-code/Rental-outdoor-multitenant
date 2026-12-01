@@ -12,18 +12,54 @@
             </div>
         @endif
 
-        <section class="grid gap-4 sm:grid-cols-3">
+        <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div class="rounded-[4px] border border-[#E4DDD2] bg-white p-5 shadow-sm">
                 <p class="text-xs font-semibold uppercase text-[#66625A]">Antrean Menunggu</p>
-                <p class="mt-2 text-2xl font-bold text-[#9A4A28]">{{ $pendingCount }} pengajuan</p>
+                <p class="mt-2 text-2xl font-bold tabular-nums text-[#9A4A28]">{{ $pendingCount }} pengajuan</p>
             </div>
             <div class="rounded-[4px] border border-[#E4DDD2] bg-white p-5 shadow-sm">
                 <p class="text-xs font-semibold uppercase text-[#66625A]">Nominal Menunggu</p>
-                <p class="mt-2 text-2xl font-bold text-[#1C1B18]">Rp {{ number_format($pendingAmount, 0, ',', '.') }}</p>
+                <p class="mt-2 text-2xl font-bold tabular-nums text-[#1C1B18]">Rp {{ number_format($pendingAmount, 0, ',', '.') }}</p>
+            </div>
+            <div class="rounded-[4px] border border-[#E4DDD2] bg-white p-5 shadow-sm">
+                <p class="text-xs font-semibold uppercase text-[#66625A]">Total Sudah Dicairkan</p>
+                <p class="mt-2 text-2xl font-bold tabular-nums text-[#2B3E2F]">Rp {{ number_format($completedAmount, 0, ',', '.') }}</p>
             </div>
             <div class="rounded-[4px] border border-[#E4DDD2] bg-[#F1ECE3] p-5 shadow-sm">
-                <p class="text-xs font-semibold uppercase text-[#2B3E2F]">Total Sudah Dicairkan</p>
-                <p class="mt-2 text-2xl font-bold text-[#2B3E2F]">Rp {{ number_format($completedAmount, 0, ',', '.') }}</p>
+                <p class="text-xs font-semibold uppercase text-[#2B3E2F]">Komisi Platform ({{ rtrim(rtrim(number_format($commissionRate, 2, '.', ''), '0'), '.') }}%)</p>
+                <p class="mt-2 text-2xl font-bold tabular-nums text-[#2B3E2F]">Rp {{ number_format($platformCommissionRevenue, 0, ',', '.') }}</p>
+                <p class="mt-1 text-xs text-[#2B3E2F]/80">Estimasi profit dari sewa selesai</p>
+            </div>
+        </section>
+
+        <section class="rounded-[4px] border border-[#E4DDD2] bg-white p-5 shadow-sm">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <h2 class="text-base font-bold text-[#1C1B18]">Pengaturan Komisi Platform</h2>
+                    <p class="mt-0.5 text-xs text-[#66625A]">
+                        Persentase otomatis dipotong dari pendapatan kotor toko (0% – 25%, default 3%). Perubahan langsung berlaku di perhitungan saldo toko.
+                    </p>
+                </div>
+                <form method="POST" action="{{ route('admin.commission.update') }}" class="flex shrink-0 items-center gap-2">
+                    @csrf
+                    @method('PUT')
+                    <div class="relative">
+                        <input
+                            type="number"
+                            name="commission_rate"
+                            min="0"
+                            max="25"
+                            step="0.5"
+                            required
+                            value="{{ old('commission_rate', $commissionRate) }}"
+                            class="w-24 rounded-[4px] border border-[#D4CBBD] bg-white px-3 py-2 pr-7 text-sm font-semibold tabular-nums text-[#1C1B18] focus:border-[#2B3E2F] focus:outline-none"
+                        >
+                        <span class="pointer-events-none absolute top-2 right-2.5 text-sm font-semibold text-[#66625A]">%</span>
+                    </div>
+                    <button type="submit" class="rounded-[4px] bg-[#2B3E2F] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1F2E22]">
+                        Simpan Komisi
+                    </button>
+                </form>
             </div>
         </section>
 

@@ -5,7 +5,7 @@
                 Buka Toko Rental Outdoor
             </h1>
             <p class="mt-2 text-sm leading-relaxed text-[#66625A]">
-                Ajukan toko perlengkapan outdoor milikmu agar dapat tampil di direktori publik setelah diverifikasi Super Admin.
+                Ajukan toko perlengkapan outdoor milikmu agar dapat tampil di direktori publik setelah disetujui.
             </p>
         </header>
 
@@ -50,7 +50,7 @@
                     </a>
                 @elseif ($existingTenant->status === 'pending')
                     <div class="rounded-[4px] border border-[#9A4A28]/30 bg-[#FDF6EE] p-4 text-sm text-[#9A4A28]">
-                        Pengajuan toko Anda sedang <strong>menunggu verifikasi Super Admin</strong>. Setelah disetujui, toko akan otomatis tampil di daftar toko publik.
+                        Pengajuan toko Anda sedang <strong>menunggu persetujuan</strong>. Setelah disetujui, toko akan otomatis tampil di daftar toko publik.
                     </div>
                 @else
                     <div class="rounded-[4px] border border-[#9A4A28]/40 bg-[#FDF6EE] p-4 text-sm text-[#9A4A28]">
@@ -85,6 +85,21 @@
                         placeholder="Jl. Raya Dieng KM 12, Wonosobo"
                         class="mt-1.5 block w-full rounded-[4px] border border-[#D4CBBD] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#1C1B18] focus:border-[#2B3E2F] focus:bg-white focus:outline-none"
                     >{{ old('address') }}</textarea>
+                </div>
+
+                <div>
+                    <label for="google_maps_url" class="block text-xs font-medium text-[#66625A]">Link Google Maps toko (opsional)</label>
+                    <input
+                        id="google_maps_url"
+                        name="google_maps_url"
+                        type="url"
+                        value="{{ old('google_maps_url') }}"
+                        placeholder="https://maps.app.goo.gl/... atau https://www.google.com/maps/..."
+                        class="mt-1.5 block w-full rounded-[4px] border border-[#D4CBBD] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#1C1B18] focus:border-[#2B3E2F] focus:bg-white focus:outline-none"
+                    >
+                    <p class="mt-1 text-xs text-[#66625A]">
+                        Tempel link bagikan lokasi dari Google Maps agar penyewa mudah menemukan toko Anda.
+                    </p>
                 </div>
 
                 <div>

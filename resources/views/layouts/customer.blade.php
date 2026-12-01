@@ -93,14 +93,19 @@
                     @else
                         <a
                             href="{{ route('rental.cart.index') }}"
-                            class="flex items-center gap-1.5 text-[#1C1B18] transition-colors hover:text-[#2B3E2F]"
+                            title="Keranjang"
+                            aria-label="Keranjang ({{ $cartCount }})"
+                            class="relative inline-flex items-center justify-center rounded-[4px] p-1.5 text-[#1C1B18] transition-colors hover:bg-[#F1ECE3] hover:text-[#2B3E2F]"
                         >
-                            <span>Keranjang</span>
-                            @if ($cartCount > 0)
-                                <span class="font-medium tabular-nums text-[#9A4A28]">({{ $cartCount }})</span>
-                            @else
-                                <span class="tabular-nums text-[#66625A]">(0)</span>
-                            @endif
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="8" cy="21" r="1"/>
+                                <circle cx="19" cy="21" r="1"/>
+                                <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                            </svg>
+                            <span class="sr-only">Keranjang</span>
+                            <span class="absolute -top-1 -right-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold tabular-nums {{ $cartCount > 0 ? 'bg-[#9A4A28] text-white' : 'bg-[#E4DDD2] text-[#66625A]' }}">
+                                {{ $cartCount }}
+                            </span>
                         </a>
                     @endif
 

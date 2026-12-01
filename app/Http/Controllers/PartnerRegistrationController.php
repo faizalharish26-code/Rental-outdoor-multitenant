@@ -38,6 +38,7 @@ class PartnerRegistrationController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'address' => ['required', 'string', 'max:1000'],
+            'google_maps_url' => ['nullable', 'url', 'max:1000'],
             'description' => ['nullable', 'string', 'max:2000'],
             'opening_hours' => ['nullable', 'string', 'max:100'],
             'closing_hours' => ['nullable', 'string', 'max:100'],
@@ -55,6 +56,7 @@ class PartnerRegistrationController extends Controller
         $operationalHours = array_filter([
             'open' => $validated['opening_hours'] ?? null,
             'close' => $validated['closing_hours'] ?? null,
+            'google_maps_url' => isset($validated['google_maps_url']) ? trim((string) $validated['google_maps_url']) : null,
         ], fn (?string $value): bool => $value !== null && $value !== '');
 
         $tenant = DB::transaction(function () use ($user, $validated, $slug, $operationalHours, $request): Tenant {
@@ -89,6 +91,6 @@ class PartnerRegistrationController extends Controller
         });
 
         return to_route('partner.create')
-            ->with('success', "Pengajuan toko {$tenant->name} berhasil dikirim dan menunggu persetujuan Super Admin.");
+            ->with('success', "Pengajuan toko {$tenant->name} berhasil dikirim dan menunggu persetujuan.");
     }
 }

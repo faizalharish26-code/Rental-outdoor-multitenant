@@ -123,4 +123,25 @@ class Tenant extends Model
 
         return $landscapes[((int) $this->id) % count($landscapes)];
     }
+
+    public function customGoogleMapsUrl(): ?string
+    {
+        $url = trim((string) ($this->operational_hours['google_maps_url'] ?? ''));
+
+        return $url !== '' ? $url : null;
+    }
+
+    public function googleMapsUrl(): ?string
+    {
+        $custom = $this->customGoogleMapsUrl();
+        if ($custom !== null) {
+            return $custom;
+        }
+
+        $query = trim(implode(', ', array_filter([$this->name, $this->address])));
+
+        return $query !== ''
+            ? 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($query)
+            : null;
+    }
 }

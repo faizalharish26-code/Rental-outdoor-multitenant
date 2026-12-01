@@ -109,6 +109,26 @@
                                 <p class="mt-1 text-xs text-[#9A4A28]">{{ $message }}</p>
                             @enderror
                         </div>
+
+                        <div class="sm:col-span-2">
+                            <label for="phone" class="mb-1.5 block text-xs font-medium text-[#66625A]">
+                                Nomor HP / WhatsApp aktif
+                            </label>
+                            <input
+                                id="phone"
+                                type="tel"
+                                wire:model="phone"
+                                required
+                                placeholder="Contoh: 0812-3456-7890"
+                                class="min-h-11 w-full rounded-[4px] border border-[#D4CBBD] bg-[#FAF8F4] px-3.5 py-2 text-sm text-[#1C1B18] focus:border-[#2B3E2F] focus:bg-white focus:outline-none"
+                            >
+                            <p class="mt-1 text-xs text-[#66625A]">
+                                Digunakan toko untuk konfirmasi pengambilan dan pengembalian alat.
+                            </p>
+                            @error('phone')
+                                <p class="mt-1 text-xs text-[#9A4A28]">{{ $message }}</p>
+                            @enderror
+                        </div>
                     </div>
                 </section>
 

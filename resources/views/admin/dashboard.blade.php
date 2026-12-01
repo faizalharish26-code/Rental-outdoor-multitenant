@@ -21,11 +21,19 @@
                     + Daftarkan tenant
                 </a>
                 <a
+                    href="{{ route('admin.payouts.index') }}"
+                    class="rounded-[4px] border border-[#D4CBBD] bg-white px-4 py-2 text-sm font-medium text-[#1C1B18] hover:bg-[#F1ECE3]"
+                >
+                    Pencairan &amp; komisi
+                </a>
+                {{-- Disembunyikan sementara untuk presentasi
+                <a
                     href="{{ route('admin.audit-logs.index') }}"
                     class="rounded-[4px] border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
                 >
                     Lihat log audit
                 </a>
+                --}}
             </div>
         </header>
 
@@ -50,14 +58,16 @@
                 <p class="mt-1 text-xs text-[#66625A]">Seluruh transaksi platform</p>
             </div>
 
-            <div class="rounded-[4px] border border-[#E4DDD2] bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
-                <p class="text-xs font-medium uppercase tracking-wide text-[#66625A]">Pengguna terdaftar</p>
-                <p class="mt-2 text-3xl font-bold text-[#2B3E2F] dark:text-white">{{ $userCount }}</p>
-                <p class="mt-1 text-xs text-[#66625A]">Pelanggan &amp; staf toko</p>
+            <div class="rounded-[4px] border border-[#E4DDD2] bg-[#F1ECE3] p-5 shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
+                <p class="text-xs font-medium uppercase tracking-wide text-[#2B3E2F]">Komisi platform ({{ rtrim(rtrim(number_format($commissionRate, 2, '.', ''), '0'), '.') }}%)</p>
+                <p class="mt-2 text-2xl font-bold tabular-nums text-[#2B3E2F] dark:text-white">Rp {{ number_format($platformCommissionRevenue, 0, ',', '.') }}</p>
+                <p class="mt-1 text-xs text-[#2B3E2F]/80">
+                    <a href="{{ route('admin.payouts.index') }}" class="underline hover:text-[#1C1B18]">Atur persentase komisi &rarr;</a>
+                </p>
             </div>
         </section>
 
-        <div class="grid gap-6 lg:grid-cols-2">
+        <div class="grid gap-6">
             <section class="overflow-hidden rounded-[4px] border border-[#E4DDD2] bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
                 <div class="flex items-center justify-between border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
                     <h2 class="text-lg font-semibold">Tenant terbaru</h2>
@@ -86,6 +96,7 @@
                 </div>
             </section>
 
+            {{-- Disembunyikan sementara untuk presentasi (route & halaman tetap aktif)
             <section class="overflow-hidden rounded-[4px] border border-[#E4DDD2] bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-950">
                 <div class="flex items-center justify-between border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
                     <h2 class="text-lg font-semibold">Aktivitas audit terbaru</h2>
@@ -110,6 +121,7 @@
                     @endforelse
                 </div>
             </section>
+            --}}
         </div>
     </main>
 </x-layouts::app>

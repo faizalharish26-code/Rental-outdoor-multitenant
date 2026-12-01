@@ -27,6 +27,8 @@ class CheckoutForm extends Component
 
     public ?string $end_date = null;
 
+    public string $phone = '';
+
     /**
      * @var array<int, array{product_id: int|string, quantity: int|string}>
      */
@@ -39,6 +41,8 @@ class CheckoutForm extends Component
 
             return;
         }
+
+        $this->phone = (string) session('checkout_phone', '');
 
         $defaultStart = now()->addDay()->setTime(9, 0);
         $defaultEnd = $defaultStart->copy()->addDay();
@@ -476,6 +480,9 @@ class CheckoutForm extends Component
         });
 
         session()->forget('rental_cart');
+        if (trim($this->phone) !== '') {
+            session(['checkout_phone' => trim($this->phone)]);
+        }
 
         session()->flash(
             'message',

@@ -26,7 +26,104 @@ use App\Livewire\CheckoutForm;
 use App\Livewire\StoreDirectory;
 use App\Models\Product;
 use App\Models\Tenant;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
+
+// Google OAuth (Login & Register)
+Route::middleware('guest')->group(function () {
+    Route::get('/auth/google', function (Request $request) {
+        $clientId = config('services.google.client_id');
+        $clientSecret = config('services.google.client_secret');
+        $redirectUri = config('services.google.redirect');
+
+        if (! filled($clientId) || ! filled($clientSecret)) {
+            return redirect()->route('login')->with(
+                'error',
+                'Login Google belum dikonfigurasi (isi GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET di file .env).'
+            );
+        }
+
+        $state = Str::random(40);
+        $request->session()->put('google_oauth_state', $state);
+
+        $query = http_build_query([
+            'client_id' => $clientId,
+            'redirect_uri' => $redirectUri,
+            'response_type' => 'code',
+            'scope' => 'openid email profile',
+            'state' => $state,
+            'prompt' => 'select_account',
+        ]);
+
+        return redirect()->away('https://accounts.google.com/o/oauth2/v2/auth?'.$query);
+    })->name('auth.google.redirect');
+
+    Route::get('/auth/google/callback', function (Request $request) {
+        $expectedState = (string) $request->session()->pull('google_oauth_state', '');
+        $providedState = (string) $request->query('state', '');
+        $code = (string) $request->query('code', '');
+
+        if ($expectedState === '' || ! hash_equals($expectedState, $providedState) || $code === '') {
+            return redirect()->route('login')->with('error', 'Sesi autentikasi Google tidak valid atau dibatalkan.');
+        }
+
+        $tokenResponse = Http::asForm()->post('https://oauth2.googleapis.com/token', [
+            'client_id' => config('services.google.client_id'),
+            'client_secret' => config('services.google.client_secret'),
+            'redirect_uri' => config('services.google.redirect'),
+            'grant_type' => 'authorization_code',
+            'code' => $code,
+        ]);
+
+        if (! $tokenResponse->ok() || ! filled($tokenResponse->json('access_token'))) {
+            return redirect()->route('login')->with('error', 'Gagal memverifikasi token dari Google.');
+        }
+
+        $profileResponse = Http::withToken((string) $tokenResponse->json('access_token'))
+            ->get('https://www.googleapis.com/oauth2/v3/userinfo');
+
+        $email = strtolower(trim((string) $profileResponse->json('email', '')));
+        if (! $profileResponse->ok() || $email === '') {
+            return redirect()->route('login')->with('error', 'Tidak dapat mengambil alamat email dari akun Google.');
+        }
+
+        $name = trim((string) $profileResponse->json('name', '')) ?: Str::before($email, '@');
+        $picture = trim((string) $profileResponse->json('picture', ''));
+
+        $user = User::query()->where('email', $email)->first();
+
+        if (! $user) {
+            $user = User::query()->create([
+                'name' => $name,
+                'email' => $email,
+                'password' => Hash::make(Str::random(32)),
+                'avatar' => $picture !== '' ? $picture : null,
+                'email_verified_at' => now(),
+            ]);
+        } else {
+            $updates = [];
+            if ($user->email_verified_at === null) {
+                $updates['email_verified_at'] = now();
+            }
+            if (! filled($user->avatar) && $picture !== '') {
+                $updates['avatar'] = $picture;
+            }
+            if ($updates !== []) {
+                $user->update($updates);
+            }
+        }
+
+        Auth::login($user, true);
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('dashboard'));
+    })->name('auth.google.callback');
+});
 
 // Route Beranda Utama (alur pertama saat buka aplikasi)
 Route::get('/', function () {
@@ -138,6 +235,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             Route::get('/payouts', [AdminPayoutController::class, 'index'])
                 ->name('payouts.index');
+
+            Route::put('/commission', [AdminPayoutController::class, 'updateCommission'])
+                ->name('commission.update');
 
             Route::patch('/payouts/{payout}/status', [AdminPayoutController::class, 'updateStatus'])
                 ->name('payouts.status');

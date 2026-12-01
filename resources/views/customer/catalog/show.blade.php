@@ -126,7 +126,23 @@
                             <dl class="mt-3 space-y-2">
                                 <div class="flex justify-between gap-4">
                                     <dt class="text-[#66625A]">Lokasi pengambilan</dt>
-                                    <dd class="text-right font-medium text-[#1C1B18]">{{ $tenant->address ?: 'Sesuai alamat toko' }}</dd>
+                                    <dd class="text-right font-medium text-[#1C1B18]">
+                                        <span>{{ $tenant->address ?: 'Sesuai alamat toko' }}</span>
+                                        @if ($tenant->googleMapsUrl())
+                                            <a
+                                                href="{{ $tenant->googleMapsUrl() }}"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                class="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#2B3E2F] underline decoration-[#D4CBBD] underline-offset-2 hover:decoration-[#2B3E2F]"
+                                            >
+                                                <svg class="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                                                    <circle cx="12" cy="10" r="3"/>
+                                                </svg>
+                                                <span>Buka di Google Maps</span>
+                                            </a>
+                                        @endif
+                                    </dd>
                                 </div>
                                 <div class="flex justify-between gap-4">
                                     <dt class="text-[#66625A]">Jam operasional</dt>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
+use App\Models\Order;
 use App\Models\TenantPayout;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,6 +28,9 @@ class AdminPayoutController extends Controller
         $pendingCount = TenantPayout::query()->where('status', 'pending')->count();
         $pendingAmount = (float) TenantPayout::query()->where('status', 'pending')->sum('amount');
         $completedAmount = (float) TenantPayout::query()->whereIn('status', ['completed', 'paid'])->sum('amount');
+        $commissionRate = TenantPayout::platformCommissionRate();
+        $completedGrossVolume = (float) Order::query()->where('status', 'completed')->sum('total_amount');
+        $platformCommissionRevenue = round($completedGrossVolume * ($commissionRate / 100), 2);
 
         return view('admin.payouts.index', [
             'payouts' => $payouts,
@@ -34,7 +38,34 @@ class AdminPayoutController extends Controller
             'pendingCount' => $pendingCount,
             'pendingAmount' => $pendingAmount,
             'completedAmount' => $completedAmount,
+            'commissionRate' => $commissionRate,
+            'platformCommissionRevenue' => $platformCommissionRevenue,
         ]);
+    }
+
+    public function updateCommission(Request $request): RedirectResponse
+    {
+        abort_unless((bool) $request->user()?->isPlatformAdmin(), 403);
+
+        $validated = $request->validate([
+            'commission_rate' => ['required', 'numeric', 'min:0', 'max:25'],
+        ]);
+
+        $previousRate = TenantPayout::platformCommissionRate();
+        $newRate = TenantPayout::setPlatformCommissionRate((float) $validated['commission_rate']);
+
+        AuditLog::record(
+            actorId: $request->user()?->id,
+            action: 'platform.commission_updated',
+            description: "Mengubah komisi platform dari {$previousRate}% menjadi {$newRate}%.",
+            metadata: [
+                'from' => $previousRate,
+                'to' => $newRate,
+            ],
+            ipAddress: $request->ip(),
+        );
+
+        return back()->with('success', "Komisi platform berhasil diperbarui menjadi {$newRate}%.");
     }
 
     public function updateStatus(Request $request, TenantPayout $payout): RedirectResponse

@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Tenant;
+use App\Models\TenantPayout;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -22,6 +23,9 @@ class AdminDashboardController extends Controller
         $userCount = User::query()->count();
         $productCount = Product::query()->count();
         $orderCount = Order::query()->count();
+        $commissionRate = TenantPayout::platformCommissionRate();
+        $completedGrossVolume = (float) Order::query()->where('status', 'completed')->sum('total_amount');
+        $platformCommissionRevenue = round($completedGrossVolume * ($commissionRate / 100), 2);
 
         $recentTenants = Tenant::query()
             ->withCount(['products', 'orders', 'staff'])
@@ -42,6 +46,8 @@ class AdminDashboardController extends Controller
             'userCount' => $userCount,
             'productCount' => $productCount,
             'orderCount' => $orderCount,
+            'commissionRate' => $commissionRate,
+            'platformCommissionRevenue' => $platformCommissionRevenue,
             'recentTenants' => $recentTenants,
             'recentAuditLogs' => $recentAuditLogs,
         ]);

@@ -162,6 +162,7 @@
                             Pencairan Dana
                         </flux:sidebar.item>
 
+                        {{-- Disembunyikan sementara untuk presentasi (route & halaman tetap aktif)
                         <flux:sidebar.item
                             icon="signal"
                             :href="route('admin.integrations.index')"
@@ -179,6 +180,7 @@
                         >
                             Log Audit
                         </flux:sidebar.item>
+                        --}}
 
                         <flux:sidebar.item
                             icon="arrow-uturn-left"

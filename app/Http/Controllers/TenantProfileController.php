@@ -27,6 +27,7 @@ class TenantProfileController extends Controller
         $operationalHours = array_filter([
             'open' => $validated['opening_hours'] ?? null,
             'close' => $validated['closing_hours'] ?? null,
+            'google_maps_url' => isset($validated['google_maps_url']) ? trim((string) $validated['google_maps_url']) : null,
         ], fn (?string $value): bool => $value !== null && $value !== '');
 
         $attributes = [
