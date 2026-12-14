@@ -58,6 +58,7 @@ class TenantFinanceController extends Controller
             'commissionRate' => $balances['commissionRate'],
             'platformCommissionAmount' => $balances['platformCommissionAmount'],
             'totalGrossRevenue' => $balances['totalGrossRevenue'],
+            'walkInRevenue' => $balances['walkInRevenue'],
             'clearingBalance' => $balances['clearingBalance'],
             'totalRequestedOrPaid' => $balances['totalRequestedOrPaid'],
             'availableBalance' => $balances['availableBalance'],
@@ -179,7 +180,7 @@ class TenantFinanceController extends Controller
     }
 
     /**
-     * @return array{commissionRate: float, platformCommissionAmount: float, totalGrossRevenue: float, clearingBalance: float, totalRequestedOrPaid: float, availableBalance: float}
+     * @return array{commissionRate: float, platformCommissionAmount: float, totalGrossRevenue: float, walkInRevenue: float, clearingBalance: float, totalRequestedOrPaid: float, availableBalance: float}
      */
     private function calculateBalances(Tenant $tenant, bool $lock = false): array
     {
@@ -187,17 +188,26 @@ class TenantFinanceController extends Controller
         $commissionRate = TenantPayout::platformCommissionRate();
         $netFactor = max(0.0, 1 - ($commissionRate / 100));
 
+        // Hanya transaksi online yang masuk ke saldo platform/kliring & pencairan dana
         $completedQuery = Order::query()
             ->where('tenant_id', $tenant->id)
+            ->where('source', '!=', 'walk_in')
             ->where('status', 'completed');
+
+        $walkInQuery = Order::query()
+            ->where('tenant_id', $tenant->id)
+            ->where('source', 'walk_in')
+            ->whereIn('status', ['fulfilled', 'completed']);
 
         $settledQuery = Order::query()
             ->where('tenant_id', $tenant->id)
+            ->where('source', '!=', 'walk_in')
             ->where('status', 'completed')
             ->where('updated_at', '<=', $clearingCutoff);
 
         $clearingQuery = Order::query()
             ->where('tenant_id', $tenant->id)
+            ->where('source', '!=', 'walk_in')
             ->where(function ($query) use ($clearingCutoff): void {
                 $query->whereIn('status', ['paid', 'fulfilled', 'picked_up'])
                     ->orWhere(function ($completedRecent) use ($clearingCutoff): void {
@@ -212,12 +222,14 @@ class TenantFinanceController extends Controller
 
         if ($lock) {
             $completedQuery->lockForUpdate();
+            $walkInQuery->lockForUpdate();
             $settledQuery->lockForUpdate();
             $clearingQuery->lockForUpdate();
             $payoutQuery->lockForUpdate();
         }
 
         $totalGrossRevenue = (float) $completedQuery->sum('total_amount');
+        $walkInRevenue = (float) $walkInQuery->sum('total_amount');
         $settledGrossRevenue = (float) $settledQuery->sum('total_amount');
         $grossClearingBalance = (float) $clearingQuery->sum('total_amount');
         $totalRequestedOrPaid = (float) $payoutQuery->sum('amount');
@@ -231,6 +243,7 @@ class TenantFinanceController extends Controller
             'commissionRate' => $commissionRate,
             'platformCommissionAmount' => $platformCommissionAmount,
             'totalGrossRevenue' => $totalGrossRevenue,
+            'walkInRevenue' => $walkInRevenue,
             'clearingBalance' => $clearingBalance,
             'totalRequestedOrPaid' => $totalRequestedOrPaid,
             'availableBalance' => $availableBalance,

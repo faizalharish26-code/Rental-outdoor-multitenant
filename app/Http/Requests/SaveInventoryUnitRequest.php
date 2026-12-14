@@ -40,6 +40,10 @@ class SaveInventoryUnitRequest extends FormRequest
             ? $inventoryUnit->id
             : null;
 
+        $allowedStatuses = $inventoryUnit?->status === 'rented'
+            ? ['available', 'maintenance', 'rented']
+            : ['available', 'maintenance'];
+
         return [
             'product_id' => [
                 'required',
@@ -60,7 +64,7 @@ class SaveInventoryUnitRequest extends FormRequest
             ],
             'status' => [
                 'required',
-                Rule::in(['available', 'maintenance']),
+                Rule::in($allowedStatuses),
             ],
             'maintenance_note' => [
                 'nullable',

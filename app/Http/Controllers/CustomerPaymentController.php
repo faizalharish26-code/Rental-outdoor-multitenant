@@ -66,6 +66,7 @@ class CustomerPaymentController extends Controller
 
     private function authorizeOrder(Order $order): void
     {
+        abort_if($order->user_id === null, 404);
         abort_unless((int) $order->user_id === (int) Auth::id(), 404);
     }
 }

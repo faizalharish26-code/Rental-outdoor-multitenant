@@ -73,6 +73,12 @@
                         @selected(old('status', $unit->status ?? 'available') === 'available')>
                         Siap disewa
                     </option>
+                    @if ($unit->status === 'rented')
+                        <option value="rented"
+                            @selected(old('status', $unit->status) === 'rented')>
+                            Sedang disewa (Walk-in)
+                        </option>
+                    @endif
                     <option value="maintenance"
                         @selected(old('status', $unit->status) === 'maintenance')>
                         Perawatan

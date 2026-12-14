@@ -5,18 +5,17 @@ namespace App\Http\Controllers;
 use App\Models\Dispute;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\Product;
 use App\Models\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class DisputeController extends Controller
 {
     public function create(Request $request, Order $order): View
     {
+        abort_if($order->user_id === null, 403);
         abort_unless((int) $order->user_id === (int) $request->user()->id, 403);
 
         $order->load(['tenant', 'items.product']);
@@ -28,6 +27,7 @@ class DisputeController extends Controller
 
     public function storeCustomerDispute(Request $request, Order $order): RedirectResponse
     {
+        abort_if($order->user_id === null, 403);
         abort_unless((int) $order->user_id === (int) $request->user()->id, 403);
 
         $validated = $request->validate([
@@ -63,7 +63,7 @@ class DisputeController extends Controller
 
     public function recordReturnDamage(Request $request, Tenant $tenant, Order $order): RedirectResponse
     {
-        Gate::authorize('viewAny', [Product::class, $tenant]);
+        abort_unless($request->user()?->managesTenant($tenant) === true, 403);
         abort_unless((int) $order->tenant_id === (int) $tenant->id, 404);
 
         $validated = $request->validate([
@@ -81,10 +81,10 @@ class DisputeController extends Controller
             abort_unless($belongsToOrder, 422);
         }
 
-        DB::transaction(function () use ($order, $tenant, $validated): void {
+        DB::transaction(function () use ($order, $tenant, $validated, $request): void {
             Dispute::create([
                 'tenant_id' => $tenant->id,
-                'user_id' => $order->user_id,
+                'user_id' => $order->user_id ?? $request->user()?->id,
                 'order_id' => $order->id,
                 'order_item_id' => $validated['order_item_id'] ?? null,
                 'reason' => 'Kerusakan saat pengembalian barang',

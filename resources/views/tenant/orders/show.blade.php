@@ -42,12 +42,29 @@
         <section class="grid gap-4 sm:grid-cols-2">
             <article class="rounded-[4px] border border-zinc-200 p-5 dark:border-zinc-700">
                 <h2 class="font-semibold">Pelanggan</h2>
-                <p class="mt-2">{{ $order->user?->name ?? 'Pelanggan' }}</p>
+                <p class="mt-2 font-medium">{{ $order->customerDisplayName() }}</p>
+                @if ($order->customerDisplayPhone())
+                    <p class="mt-0.5 text-xs text-zinc-600">HP / WA: {{ $order->customerDisplayPhone() }}</p>
+                @endif
+                @if ($order->isWalkIn())
+                    <p class="mt-2 text-xs text-[#9A4A28]">
+                        Sewa langsung (Walk-in) · {{ $order->paymentMethodLabel() }}
+                        @if ($order->createdBy)
+                            · Dicatat oleh {{ $order->createdBy->name }}
+                        @endif
+                    </p>
+                    @if ($order->walk_in_notes)
+                        <p class="mt-1 text-xs text-zinc-600">Catatan: {{ $order->walk_in_notes }}</p>
+                    @endif
+                @endif
             </article>
 
             <article class="rounded-[4px] border border-zinc-200 p-5 dark:border-zinc-700">
                 <h2 class="font-semibold">Status pesanan</h2>
                 <p class="mt-2">{{ ucfirst($order->status) }}</p>
+                <p class="mt-1 text-xs text-zinc-600">
+                    Sumber: {{ $order->isWalkIn() ? 'Walk-in (Datang ke Toko)' : 'Pesanan Online' }}
+                </p>
             </article>
 
             <article class="rounded-[4px] border border-zinc-200 p-5 dark:border-zinc-700">

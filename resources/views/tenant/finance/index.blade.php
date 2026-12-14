@@ -39,9 +39,9 @@
                 <p class="mt-1 text-xs text-[#66625A]">Total payout diproses &amp; selesai</p>
             </div>
             <div class="rounded-[4px] border border-[#E4DDD2] bg-white p-5 shadow-sm">
-                <p class="text-xs font-semibold uppercase text-[#66625A]">Pendapatan Kotor (Selesai)</p>
+                <p class="text-xs font-semibold uppercase text-[#66625A]">Pendapatan Online (Selesai)</p>
                 <p class="mt-2 text-2xl font-bold tabular-nums text-[#2B3E2F]">Rp {{ number_format($totalGrossRevenue, 0, ',', '.') }}</p>
-                <p class="mt-1 text-xs text-[#66625A]">Komisi platform {{ rtrim(rtrim(number_format($commissionRate, 2, '.', ''), '0'), '.') }}%: Rp {{ number_format($platformCommissionAmount, 0, ',', '.') }}</p>
+                <p class="mt-1 text-xs text-[#66625A]">Komisi {{ rtrim(rtrim(number_format($commissionRate, 2, '.', ''), '0'), '.') }}%: Rp {{ number_format($platformCommissionAmount, 0, ',', '.') }} · Walk-in: Rp {{ number_format($walkInRevenue ?? 0, 0, ',', '.') }}</p>
             </div>
         </section>
 
@@ -208,10 +208,19 @@
                             @forelse ($orders as $order)
                                 <tr>
                                     <td class="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold">{{ $order->order_number }}</td>
-                                    <td class="px-4 py-3">{{ $order->user->name ?? 'Pelanggan' }}</td>
+                                    <td class="px-4 py-3">
+                                        <span>{{ $order->customerDisplayName() }}</span>
+                                        @if ($order->isWalkIn())
+                                            <span class="ml-1 inline-flex items-center whitespace-nowrap rounded-full bg-[#FDF6EE] px-2 py-0.5 text-[10px] font-semibold text-[#9A4A28]">Walk-in</span>
+                                        @endif
+                                    </td>
                                     <td class="whitespace-nowrap px-4 py-3 capitalize">{{ $order->status }}</td>
                                     <td class="whitespace-nowrap px-4 py-3">
-                                        @if ($order->status === 'completed' && $order->updated_at && $order->updated_at->lte($clearingCutoff))
+                                        @if ($order->isWalkIn())
+                                            <span class="inline-flex items-center whitespace-nowrap rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-[#66625A]">
+                                                Bayar di toko (Walk-in)
+                                            </span>
+                                        @elseif ($order->status === 'completed' && $order->updated_at && $order->updated_at->lte($clearingCutoff))
                                             <span class="inline-flex items-center whitespace-nowrap rounded-full bg-[#F1ECE3] px-2.5 py-0.5 text-xs font-semibold text-[#2B3E2F]">
                                                 Sudah cair
                                             </span>

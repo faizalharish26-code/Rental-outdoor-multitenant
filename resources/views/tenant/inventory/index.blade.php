@@ -80,6 +80,10 @@
                                         <span class="inline-flex items-center whitespace-nowrap rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">
                                             Perawatan
                                         </span>
+                                    @elseif ($unit->status === 'rented')
+                                        <span class="inline-flex items-center whitespace-nowrap rounded-full bg-[#FDF6EE] px-3 py-1 text-xs font-semibold text-[#9A4A28]">
+                                            Sedang disewa
+                                        </span>
                                     @else
                                         <span class="inline-flex items-center whitespace-nowrap rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-900">
                                             Siap disewa

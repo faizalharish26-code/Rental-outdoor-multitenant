@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\InventoryUnit;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Tenant;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -24,6 +27,11 @@ class TenantOrderController extends Controller
         'cancelled',
     ];
 
+    private const SOURCES = [
+        'online' => 'Pesanan Online',
+        'walk_in' => 'Walk-in (Datang ke Toko)',
+    ];
+
     private const TRANSITIONS = [
         'pending' => ['cancelled'],
         'paid' => ['fulfilled'],
@@ -36,19 +44,28 @@ class TenantOrderController extends Controller
 
     public function index(Request $request, Tenant $tenant): View
     {
-        Gate::authorize('viewAny', [Product::class, $tenant]);
+        abort_unless($request->user()?->managesTenant($tenant) === true, 403);
 
         $status = (string) $request->query('status', '');
+        $source = (string) $request->query('source', '');
 
         if (! in_array($status, self::STATUSES, true)) {
             $status = '';
         }
 
+        if (! array_key_exists($source, self::SOURCES)) {
+            $source = '';
+        }
+
         $orders = $tenant->orders()
-            ->with('user')
+            ->with(['user', 'createdBy'])
             ->when(
                 $status !== '',
                 fn ($query) => $query->where('status', $status)
+            )
+            ->when(
+                $source !== '',
+                fn ($query) => $query->where('source', $source)
             )
             ->latest()
             ->paginate(10)
@@ -58,13 +75,171 @@ class TenantOrderController extends Controller
             'tenant' => $tenant,
             'orders' => $orders,
             'selectedStatus' => $status,
+            'selectedSource' => $source,
             'statuses' => self::STATUSES,
+            'sources' => self::SOURCES,
         ]);
     }
 
-    public function show(Tenant $tenant, Order $order): View
+    public function createWalkIn(Request $request, Tenant $tenant): View
     {
-        Gate::authorize('viewAny', [Product::class, $tenant]);
+        abort_unless($request->user()?->managesTenant($tenant) === true, 403);
+
+        $products = $tenant->products()
+            ->with('category')
+            ->withCount([
+                'inventoryUnits as ready_units_count' => fn ($query) => $query->where('status', 'available'),
+            ])
+            ->where('is_available', true)
+            ->orderBy('name')
+            ->get();
+
+        return view('tenant.orders.create', [
+            'tenant' => $tenant,
+            'products' => $products,
+        ]);
+    }
+
+    public function storeWalkIn(Request $request, Tenant $tenant): RedirectResponse
+    {
+        abort_unless($request->user()?->managesTenant($tenant) === true, 403);
+
+        $validated = $request->validate([
+            'walk_in_name' => ['required', 'string', 'min:2', 'max:150'],
+            'walk_in_phone' => ['required', 'string', 'min:6', 'max:40'],
+            'walk_in_payment_method' => ['required', 'string', Rule::in(['cash', 'qris', 'transfer'])],
+            'walk_in_notes' => ['nullable', 'string', 'max:2000'],
+            'start_date' => ['required', 'date'],
+            'end_date' => ['required', 'date', 'after:start_date'],
+            'quantities' => ['required', 'array'],
+            'quantities.*' => ['nullable', 'integer', 'min:0', 'max:100'],
+        ]);
+
+        $requestedQuantities = collect($validated['quantities'])
+            ->mapWithKeys(fn ($qty, $productId): array => [(int) $productId => (int) ($qty ?? 0)])
+            ->filter(fn (int $qty): bool => $qty > 0);
+
+        if ($requestedQuantities->isEmpty()) {
+            throw ValidationException::withMessages([
+                'quantities' => 'Pilih minimal satu perlengkapan dengan jumlah sewa minimal 1 unit.',
+            ]);
+        }
+
+        $start = Carbon::parse($validated['start_date']);
+        $end = Carbon::parse($validated['end_date']);
+        $days = max(1, (int) ceil($start->diffInMinutes($end) / 1440));
+
+        $order = DB::transaction(function () use ($request, $tenant, $validated, $requestedQuantities, $start, $end, $days): Order {
+            $selectedUnits = [];
+            $totalAmount = 0.0;
+
+            foreach ($requestedQuantities as $productId => $qty) {
+                $product = $tenant->products()
+                    ->whereKey($productId)
+                    ->where('is_available', true)
+                    ->first();
+
+                if (! $product) {
+                    throw ValidationException::withMessages([
+                        'quantities' => 'Salah satu produk yang dipilih tidak tersedia di toko ini.',
+                    ]);
+                }
+
+                $units = InventoryUnit::query()
+                    ->where('tenant_id', $tenant->id)
+                    ->where('product_id', $product->id)
+                    ->where('status', 'available')
+                    ->whereDoesntHave('orderItems', function ($itemQuery) use ($start, $end): void {
+                        $itemQuery->whereHas('order', function ($orderQuery) use ($start, $end): void {
+                            $orderQuery
+                                ->whereIn('status', ['pending', 'paid', 'fulfilled'])
+                                ->where('start_date', '<', $end)
+                                ->where('end_date', '>', $start);
+                        });
+                    })
+                    ->orderBy('unit_code')
+                    ->lockForUpdate()
+                    ->limit($qty)
+                    ->get();
+
+                if ($units->count() < $qty) {
+                    throw ValidationException::withMessages([
+                        'quantities' => "Stok unit {$product->name} tidak mencukupi untuk {$qty} unit pada jadwal tersebut (tersedia {$units->count()} unit).",
+                    ]);
+                }
+
+                foreach ($units as $unit) {
+                    $selectedUnits[] = [
+                        'product' => $product,
+                        'unit' => $unit,
+                    ];
+
+                    $totalAmount += (float) $product->rental_price_per_day * $days;
+                }
+            }
+
+            $order = Order::create([
+                'user_id' => null,
+                'tenant_id' => $tenant->id,
+                'source' => 'walk_in',
+                'walk_in_name' => trim($validated['walk_in_name']),
+                'walk_in_phone' => trim($validated['walk_in_phone']),
+                'walk_in_payment_method' => $validated['walk_in_payment_method'],
+                'walk_in_notes' => filled($validated['walk_in_notes'] ?? null) ? trim((string) $validated['walk_in_notes']) : null,
+                'created_by_user_id' => $request->user()?->id,
+                'order_number' => 'WLK-'.strtoupper(Str::random(8)),
+                'total_amount' => $totalAmount,
+                'deposit_amount' => $totalAmount,
+                'payment_status' => 'paid',
+                'status' => 'fulfilled',
+                'start_date' => $start,
+                'end_date' => $end,
+            ]);
+
+            foreach ($selectedUnits as $selected) {
+                /** @var Product $product */
+                $product = $selected['product'];
+                /** @var InventoryUnit $unit */
+                $unit = $selected['unit'];
+                $pricePerDay = (float) $product->rental_price_per_day;
+
+                OrderItem::create([
+                    'order_id' => $order->id,
+                    'product_id' => $product->id,
+                    'inventory_unit_id' => $unit->id,
+                    'quantity' => 1,
+                    'price_per_day' => $pricePerDay,
+                    'subtotal' => $pricePerDay * $days,
+                ]);
+
+                $unit->update(['status' => 'rented']);
+            }
+
+            return $order;
+        });
+
+        AuditLog::record(
+            actorId: $request->user()?->id,
+            action: 'order.walk_in_created',
+            description: "Mencatat sewa langsung (walk-in) {$order->order_number} atas nama {$order->walk_in_name} senilai Rp ".number_format((float) $order->total_amount, 0, ',', '.').'.',
+            tenantId: $tenant->id,
+            subjectType: Order::class,
+            subjectId: (string) $order->id,
+            metadata: [
+                'order_number' => $order->order_number,
+                'source' => 'walk_in',
+                'total_amount' => (float) $order->total_amount,
+            ],
+            ipAddress: $request->ip(),
+        );
+
+        return to_route('tenant.orders.show', [$tenant, $order])
+            ->with('success', "Sewa langsung {$order->order_number} berhasil dicatat. Stok unit fisik telah dikurangi otomatis.");
+    }
+
+    public function show(Request $request, Tenant $tenant, Order $order): View
+    {
+        abort_unless($request->user()?->managesTenant($tenant) === true, 403);
 
         abort_unless(
             (int) $order->tenant_id === (int) $tenant->id,
@@ -73,6 +248,7 @@ class TenantOrderController extends Controller
 
         $order->load([
             'user',
+            'createdBy',
             'items.product.category',
             'items.inventoryUnit',
         ]);
@@ -88,7 +264,7 @@ class TenantOrderController extends Controller
         Tenant $tenant,
         Order $order
     ): RedirectResponse {
-        Gate::authorize('viewAny', [Product::class, $tenant]);
+        abort_unless($request->user()?->managesTenant($tenant) === true, 403);
 
         abort_unless(
             (int) $order->tenant_id === (int) $tenant->id,

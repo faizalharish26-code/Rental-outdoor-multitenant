@@ -51,8 +51,15 @@
 
         <nav aria-label="Pintasan pengelolaan toko" class="flex flex-wrap gap-3">
             <a
+                href="{{ route('tenant.orders.create', $tenant) }}"
+                class="inline-flex min-h-11 items-center rounded-[4px] bg-[#2B3E2F] px-4 py-2 font-semibold text-white hover:bg-[#1F2E22] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B3E2F]"
+            >
+                + Sewa Langsung (Walk-in)
+            </a>
+
+            <a
                 href="{{ route('tenant.products.index', $tenant) }}"
-                class="inline-flex min-h-11 items-center rounded-[4px] bg-green-800 px-4 py-2 font-semibold text-white hover:bg-green-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+                class="inline-flex min-h-11 items-center rounded-[4px] border border-[#D4CBBD] bg-white px-4 py-2 font-semibold text-[#1C1B18] hover:bg-[#F1ECE3]"
             >
                 Kelola produk
             </a>

@@ -86,6 +86,7 @@
                                             <p class="text-xs text-[#66625A]">
                                                 {{ $product->category?->name ?? 'Tanpa kategori' }}
                                                 · Siap: {{ $product->available_units_count }}
+                                                · Disewa: {{ $product->rented_units_count ?? 0 }}
                                                 · Perawatan: {{ $product->maintenance_units_count }}
                                             </p>
                                         </td>

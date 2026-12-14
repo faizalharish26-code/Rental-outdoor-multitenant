@@ -17,6 +17,7 @@ class ReviewController extends Controller
 {
     public function create(Request $request, Order $order): View
     {
+        abort_if($order->user_id === null, 403);
         abort_unless((int) $order->user_id === (int) $request->user()->id, 403);
         abort_unless($order->status === 'completed', 403);
 
@@ -29,6 +30,7 @@ class ReviewController extends Controller
 
     public function store(Request $request, Order $order): RedirectResponse
     {
+        abort_if($order->user_id === null, 403);
         abort_unless((int) $order->user_id === (int) $request->user()->id, 403);
         abort_unless($order->status === 'completed', 403);
 

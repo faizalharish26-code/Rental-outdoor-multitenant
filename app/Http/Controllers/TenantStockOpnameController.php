@@ -49,6 +49,7 @@ class TenantStockOpnameController extends Controller
             ->withCount([
                 'inventoryUnits as total_units_count',
                 'inventoryUnits as available_units_count' => fn ($q) => $q->where('status', 'available'),
+                'inventoryUnits as rented_units_count' => fn ($q) => $q->where('status', 'rented'),
                 'inventoryUnits as maintenance_units_count' => fn ($q) => $q->where('status', 'maintenance'),
             ])
             ->orderBy('name')

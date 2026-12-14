@@ -23,6 +23,7 @@ class CustomerOrderController extends Controller
 
     public function show(Request $request, Order $order): View
     {
+        abort_if($order->user_id === null, 403);
         abort_unless((int) $order->user_id === (int) $request->user()->id, 403);
 
         $order->load(['tenant', 'payment', 'items.product', 'reviews', 'disputes']);

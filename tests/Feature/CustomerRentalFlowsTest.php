@@ -467,4 +467,103 @@ class CustomerRentalFlowsTest extends TestCase
             ->assertSee($opname->reference_code)
             ->assertSee('1 unit masih di bengkel jahit resleting');
     }
+
+    public function test_staff_can_record_walk_in_rental_locking_inventory_and_excluding_online_payouts(): void
+    {
+        $staff = User::factory()->create();
+        $onlineCustomer = User::factory()->create();
+        $tenant = Tenant::factory()->create(['status' => 'active']);
+
+        TenantStaff::create([
+            'tenant_id' => $tenant->id,
+            'user_id' => $staff->id,
+            'role' => 'staff',
+            'is_active' => true,
+        ]);
+
+        $product = Product::factory()->create([
+            'tenant_id' => $tenant->id,
+            'name' => 'Tenda Walk-in 2P',
+            'rental_price_per_day' => 50000,
+            'is_available' => true,
+        ]);
+
+        $unit = InventoryUnit::create([
+            'tenant_id' => $tenant->id,
+            'product_id' => $product->id,
+            'unit_code' => 'WLK-UNIT-01',
+            'condition' => 'good',
+            'status' => 'available',
+        ]);
+
+        $start = now()->format('Y-m-d\TH:i');
+        $end = now()->addDays(2)->format('Y-m-d\TH:i');
+
+        // Staff records walk-in rental at the store counter
+        $this->actingAs($staff)
+            ->post(route('tenant.orders.store', $tenant), [
+                'walk_in_name' => 'Bagus Pendaki',
+                'walk_in_phone' => '081234567899',
+                'walk_in_payment_method' => 'cash',
+                'walk_in_notes' => 'KTP asli dititipkan di toko',
+                'start_date' => $start,
+                'end_date' => $end,
+                'quantities' => [
+                    $product->id => 1,
+                ],
+            ])
+            ->assertRedirect();
+
+        $order = Order::query()->where('tenant_id', $tenant->id)->first();
+        $this->assertNotNull($order);
+        $this->assertNull($order->user_id);
+        $this->assertSame('walk_in', $order->source);
+        $this->assertSame('fulfilled', $order->status);
+        $this->assertSame('paid', $order->payment_status);
+        $this->assertSame('Bagus Pendaki', $order->walk_in_name);
+        $this->assertSame('rented', $unit->fresh()->status);
+
+        // Online customer cannot add the rented unit to cart
+        $this->actingAs($onlineCustomer)
+            ->post(route('rental.cart.add', $product), ['quantity' => 1])
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        // Completing return releases the unit back to available
+        $orderItem = $order->items()->firstOrFail();
+
+        $this->actingAs($staff)
+            ->post(route('tenant.orders.status', [$tenant, $order]), [
+                'status' => 'completed',
+                'returns' => [
+                    $orderItem->id => [
+                        'condition' => 'good',
+                        'note' => '',
+                    ],
+                ],
+            ])
+            ->assertRedirect();
+
+        $this->assertSame('completed', $order->fresh()->status);
+        $this->assertSame('available', $unit->fresh()->status);
+
+        // Walk-in cash does NOT inflate online clearing or available payout balance
+        Order::query()->whereKey($order->id)->update(['updated_at' => now()->subDays(5)]);
+        $owner = User::factory()->create();
+        TenantStaff::create([
+            'tenant_id' => $tenant->id,
+            'user_id' => $owner->id,
+            'role' => 'owner',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($owner)
+            ->post(route('tenant.finance.payouts.store', $tenant), [
+                'amount' => 50000,
+                'bank_name' => 'BCA',
+                'account_number' => '1234567890',
+                'account_holder' => 'Toko Test',
+            ])
+            ->assertSessionHasErrors('amount');
+    }
 }

@@ -33,6 +33,7 @@ class AdminPayoutController extends Controller
         $commissionRate = $commissionSettings['rate'];
         $completedGrossVolume = (float) Order::query()
             ->where('status', 'completed')
+            ->where('source', '!=', 'walk_in')
             ->whereHas('tenant', fn ($q) => $q->where('status', 'active'))
             ->sum('total_amount');
         $platformCommissionTotal = round($completedGrossVolume * ($commissionRate / 100), 2);
@@ -41,8 +42,8 @@ class AdminPayoutController extends Controller
 
         $tenantCommissions = Tenant::query()
             ->where('status', 'active')
-            ->withCount(['orders as completed_orders_count' => fn ($q) => $q->where('status', 'completed')])
-            ->withSum(['orders as completed_gross_sum' => fn ($q) => $q->where('status', 'completed')], 'total_amount')
+            ->withCount(['orders as completed_orders_count' => fn ($q) => $q->where('status', 'completed')->where('source', '!=', 'walk_in')])
+            ->withSum(['orders as completed_gross_sum' => fn ($q) => $q->where('status', 'completed')->where('source', '!=', 'walk_in')], 'total_amount')
             ->orderByDesc('completed_gross_sum')
             ->get()
             ->map(function (Tenant $tenant) use ($commissionRate): array {
@@ -88,6 +89,7 @@ class AdminPayoutController extends Controller
         $commissionSettings = TenantPayout::platformCommissionSettings();
         $completedGrossVolume = (float) Order::query()
             ->where('status', 'completed')
+            ->where('source', '!=', 'walk_in')
             ->whereHas('tenant', fn ($q) => $q->where('status', 'active'))
             ->sum('total_amount');
         $available = max(

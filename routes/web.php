@@ -264,6 +264,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/orders', [TenantOrderController::class, 'index'])
                 ->name('orders.index');
 
+            Route::get('/orders/walk-in', [TenantOrderController::class, 'createWalkIn'])
+                ->name('orders.create');
+
+            Route::post('/orders/walk-in', [TenantOrderController::class, 'storeWalkIn'])
+                ->name('orders.store');
+
             Route::get('/orders/{order}', [TenantOrderController::class, 'show'])
                 ->name('orders.show');
 

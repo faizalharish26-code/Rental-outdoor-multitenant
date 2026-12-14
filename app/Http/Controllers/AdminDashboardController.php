@@ -26,6 +26,7 @@ class AdminDashboardController extends Controller
         $commissionRate = TenantPayout::platformCommissionRate();
         $completedGrossVolume = (float) Order::query()
             ->where('status', 'completed')
+            ->where('source', '!=', 'walk_in')
             ->whereHas('tenant', fn ($q) => $q->where('status', 'active'))
             ->sum('total_amount');
         $platformCommissionTotal = round($completedGrossVolume * ($commissionRate / 100), 2);
